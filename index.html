@@ -1620,6 +1620,8 @@ function route(mission) {
       // retour : fondu au noir, on enlève La Route, puis la scène réapparaît
       v.classList.remove('txt'); v.classList.add('on');
       setTimeout(() => f.classList.remove('on'), 60);
+      // 19/12 · le style sur la route (glisses, frôlements, dépassements) rapporte un petit bonus
+      const bS = (d.style > 0 && !d.essai && !window.PT_ON) ? Math.floor(d.style / 400) : 0; if (bS > 0) { SAVE.credits += bS; sauver(); setTimeout(() => toast('Style sur la route : ' + d.style.toLocaleString('fr-FR') + ' pts · +' + bS + ' ₵'), 1800); }
       setTimeout(() => { f.remove(); res(d); setTimeout(() => v.classList.remove('on'), 350); }, 1200); };
     addEventListener('message', ecoute);
   });
@@ -6767,7 +6769,7 @@ function persotest(msg) {
   });
   el.querySelector('[data-labo]').onclick = async () => {
     clic(); el.classList.remove('on'); const acc = $('accueil'), d0 = acc.style.display; acc.style.display = 'none'; window.PT_ON = true;
-    try { decor('mt00_garage|av_garage'); await route({type:'essai', labo:1, nom:'Labo de pilotage', intro:'Route libre, en MANUEL. Nouvelle physique : frein à main + volant pour partir en glisse, volant dans le virage pour la tenir, lâcher ou contre-braquer pour sortir. Le bouton LABO règle tout en direct. FIN pour sortir.', zone:0, veh:rtVehPt(d.veh || 'rouleur')}); } finally { window.PT_ON = false; cacherTexte(); acc.style.display = d0; }
+    try { decor('mt00_garage|av_garage'); await route({type:'essai', labo:1, nom:'Labo de pilotage', intro:'Route libre. Mateo conduit en AUTO sur la nouvelle physique (le bouton du haut passe en MANUEL si tu veux essayer). Le bouton LABO règle tout en direct. FIN pour sortir.', zone:0, veh:rtVehPt(d.veh || 'rouleur')}); } finally { window.PT_ON = false; cacherTexte(); acc.style.display = d0; }
     persotest('<b>Labo de pilotage</b><br>Tes réglages sont gardés pour la prochaine fois.');
   };
   el.querySelectorAll('[data-rt]').forEach(b => b.onclick = async () => {
