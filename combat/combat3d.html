@@ -3003,8 +3003,11 @@ const GUN={
  carab:{n:"Carabine",dmg:8,b:2,cone:2.9,r:14,rof:.16,lv:1,tc:0xbfe0ff},
  mitr:{n:"Mitrailleuse légère",dmg:7,b:6,cone:5.5,r:12,rof:.08,lv:2,tc:0xffb050},
  ml:{n:"Mitrailleuse lourde",dmg:10,b:6,cone:5.2,r:13,rof:.08,lv:2,tc:0xff9a40},
- snip:{n:"Fusil de précision",dmg:14,b:1,cone:1.5,r:22,rof:0,lv:2,tc:0xffffff}
+ snip:{n:"Fusil de précision",dmg:14,b:1,cone:1.5,r:22,rof:0,lv:2,tc:0xffffff},
+  lunette:{n:"Fusil à lunette bas de gamme",dmg:10,b:1,cone:2.2,r:18,rof:0,lv:2,tc:0xffffff}
 };
+/* 19/12 · le Sniper : tir posé (pas bougé du tour) ×1,5, ennemi qui ne l'a pas vu ×2 */
+function sniperK(u,t){return u&&u.perk==="sniper"?(u.mvd?1:1.5)*(t&&t.fac==="e"&&!t.al&&!t.tur?2:1):1}
 const MEL={couteau:{n:"Couteau de combat",dmg:5,mod:5},tanto:{n:"Tanto",dmg:5,mod:5},katana:{n:"Katana",dmg:9,mod:10},machette:{n:"Machette",dmg:6,mod:0},batte:{n:"Batte métallique",dmg:5,mod:0},matraque:{n:"Matraque électrique",dmg:5,mod:0},griffes:{n:"Griffes",dmg:10,mod:10},griffes8:{n:"Griffes osseuses",dmg:8,mod:5},mue:{n:"Crochets",dmg:6,mod:10},griffesM:{n:"Griffes de matriarche",dmg:16,mod:10},poings:{n:"Poings",dmg:7,mod:0},aucune:{n:"—",dmg:0,mod:0}};
 // ---- l'équipe (Partie 6.1)
 const TEAM=[
@@ -3104,7 +3107,7 @@ const hitP=(c,d)=>Math.min(.95,(Math.atan(.3/Math.max(d,.5))*180/Math.PI)/c);
 const COVMAL_L=.15,COVMAL_H=.25;function covMal(tx,tz,f){const c=coverAt(tx,tz,f);return c?(LOW.has(tile(c.x,c.z))?COVMAL_L:COVMAL_H):0}
 /* 19/12 difficulté (choisie dans le jeu, lue ici) : Facile / Normal / Difficile */
 const PXD=(()=>{try{const v=localStorage.getItem("px_diff");return v==null?1:Math.max(0,Math.min(2,+v||0))}catch(e){return 1}})(),DK=[{ehp:.7,edm:.75,eac:-.08,soin:1.5,php:1.3,vr:-1},{ehp:1,edm:1,eac:0,soin:1,php:1,vr:0},{ehp:1.3,edm:1.25,eac:.07,soin:.7,php:1,vr:1}][PXD];
-const DARKMAL=.2,chance=(u,t)=>{let p=hitP(coneFor(u,t),dst(u,t));if(u.perk==="tireur")p=Math.min(.95,p+.15);if(u.fac==="e"&&DK.eac)p=Math.max(.05,Math.min(.95,p+DK.eac));{const m=covMal(t.x,t.z,u);if(m)p=Math.max(.05,p-m)}const L=line(u,t);if(L&&L.lean)p=Math.max(.05,p-LEANMAL);if(G.lit&&!u.nv&&!isLit(t))p=Math.max(.05,p-DARKMAL);if(G.m.cold&&!warmAt(u))p=Math.max(.05,p-COLDMAL);if(G.crowd&&G.crowd.size&&crowdBetween(u,t))p=Math.max(.05,p-CROWDMAL);return p};
+const DARKMAL=.2,chance=(u,t)=>{let p=hitP(coneFor(u,t),dst(u,t));if(u.perk==="tireur")p=Math.min(.95,p+.15);if(u.perk==="tireur"&&(u.ddn||0)>=2)p=Math.max(.05,p-.10);if(u.perk==="sniper"&&!u.mvd)p=Math.min(.95,p+.25);if(u.fac==="e"&&DK.eac)p=Math.max(.05,Math.min(.95,p+DK.eac));{const m=covMal(t.x,t.z,u);if(m)p=Math.max(.05,p-m)}const L=line(u,t);if(L&&L.lean)p=Math.max(.05,p-LEANMAL);if(G.lit&&!u.nv&&!isLit(t))p=Math.max(.05,p-DARKMAL);if(G.m.cold&&!warmAt(u))p=Math.max(.05,p-COLDMAL);if(G.crowd&&G.crowd.size&&crowdBetween(u,t))p=Math.max(.05,p-CROWDMAL);return p};
 const dmgCalc=(dm,cov,arm)=>Math.max(1,Math.round(dm*(cov?.5:1))-arm);
 const adjacent=(a,b)=>{const[ax,az]=cellOf(a),[bx,bz]=cellOf(b);return Math.abs(ax-bx)<=1&&Math.abs(az-bz)<=1};
 const meleeP=(u,t)=>Math.max(10,Math.min(95,60+5*(u.mel-(t.fac==="p"?t.esq+t.rf:t.def))+MEL[u.mw].mod))/100;
@@ -3125,7 +3128,7 @@ function floorNear(x,z){const cnt={};for(const[dx,dz]of D8){const c=G.T[z+dz]&&G
 const say=s=>{G.lastMsg=s;CB.msg(s)};
 const fl=(u,txt,col)=>G.fx.push({t:"float",u,x:u.x,z:u.z,txt,col});
 // ---- tir
-function startBurst(u,t){if(G.zk)zkFire();const L=line(u,t);u.lean=L&&L.lean&&L.a&&L.a[2]?[L.a[3],L.a[4]]:null;if(L&&L.lean)G.fx.push({t:"float",x:u.x,z:u.z-.2,txt:"PENCHÉ −15 %",col:"#9fe0ff"});u.tgt=t;u.burst=GUN[u.gun].pel?1:GUN[u.gun].b;u.bt2=.3;u.face=Math.atan2(t.x-u.x,t.z-u.z);alertShot(u)}
+function startBurst(u,t){u.ddn=(u.ddn||0)+1;if(G.zk)zkFire();const L=line(u,t);u.lean=L&&L.lean&&L.a&&L.a[2]?[L.a[3],L.a[4]]:null;if(L&&L.lean)G.fx.push({t:"float",x:u.x,z:u.z-.2,txt:"PENCHÉ −15 %",col:"#9fe0ff"});u.tgt=t;u.burst=GUN[u.gun].pel?1:GUN[u.gun].b;u.bt2=.3;u.face=Math.atan2(t.x-u.x,t.z-u.z);alertShot(u)}
 function noisyAt(x,z){return(G.m.noise||[]).some(n=>Math.hypot(x-n.x,z-n.z)<=n.r)}
 function alertShot(u){if(G.vac&&inVac(u))return;const r=G.m.noise?(noisyAt(u.x,u.z)?(G.m.sound||4):12):G.m.sound===undefined?12:G.m.sound;for(const o of G.U)if(o!==u&&alive(o)&&o.fac!=="p"&&o.fac!=="c"&&hostile(o,u)&&dst(o,u)<=(GUN[u.gun]&&GUN[u.gun].sil?Math.min(r,3):r)){if(!o.al)wake(o,u)}}
 function wake(o,src){o.al=1;if(src)o.lk={x:src.x,z:src.z}}
@@ -3400,6 +3403,7 @@ function shootOne(u,t){if(GUN[u.gun].sil&&u.fac==="p"&&t.fac==="e"&&!t.al&&!t.tu
  if(g.pel&&dst(u,t)<=2.2)cv=null;const cov=!!cv;
  if(t.sh>0){t.sh--;G.fx.push({t:"shield",u:t});fl(t,"▣ BOUCLIER","#3aa0ff");if(!g.pel)return;hits=Math.floor(hits/2);if(!hits)return}
  let tot=0;for(let i=0;i<hits;i++)tot+=dmgCalc(g.dmg,cov,t.arm);
+ const sk=sniperK(u,t);if(sk>1){tot=Math.round(tot*sk);fl(t,[u.mvd?"":"TIR POSÉ",t.fac==="e"&&!t.al?"IL NE T'A PAS VU":""].filter(Boolean).join(" · ")+" ×"+String(sk).replace(".",","),"#ffd27a")}
  if(cov&&G.m.fragile)chip(cv.x,cv.z);
  hurt(t,tot,cov,u);
  if(g.pel&&hits>=3&&dst(u,t)<=2.2&&alive(t))shove(u,t)}
@@ -3569,7 +3573,7 @@ function startEnemy(){G.phase="e";G.PV=null;G.UNDO=null;if(G.m.ia)epEnemyTurn();
  G.Q=G.U.filter(u=>(u.fac!=="p"||u.ally)&&alive(u)&&!u.caged).sort((a,b)=>order(a)-order(b));G.Q.forEach(e=>{e.pm=e.al||e.fac==="c"?e.pmax:Math.min(3,e.pmax);e.stage=0;e.dest=null});G.cur=null;G.gap=.3;if(G.m.nexus)nxAiDoors();for(const Hz of G.hz||[])if(Hz.slow&&Hz.t>0)for(const e of G.Q)if(hzIn(Hz,e))e.pm=Math.ceil(e.pm/2);
  say("Tour ennemi…"+(G.P3.some(p=>p.guard)?" (tes soldats en guet surveillent)":""));CB.ui()}
 function newTurn(){G.phase="p";G.TN++;
- for(const p of G.P3){p.pm=p.pmax;p.guard=0;p.act=p.down?0:1;p.mvd=0;p.obs=0}
+ for(const p of G.P3){p.pm=p.pmax;p.guard=0;p.act=p.down?0:1;p.mvd=0;p.obs=0;p.ddn=0;p.dd2=0}
  // vapeur : les vannes ouvertes s'épuisent, les conduites purgent selon leur cycle
  for(const s of G.steam||[])if(s.force>0)s.force--;steamApply();
  // projecteurs orientables : le faisceau passe à la direction suivante à chaque tour
@@ -11904,7 +11908,8 @@ function pick(u){G.sel=u;G.PV=null;frameSel(u);needR=1;info();ui();sfx("ui")}
 function frameSel(u){if(!u||!V.frameTo){V.focus(u.x,u.z);return}const r=u.gun&&GUN[u.gun]?GUN[u.gun].r:8,E=G.U.filter(t=>alive(t)&&!t.down&&hostile(u,t)&&(t.vs||t.fac==="p")).sort((a,b)=>dst(u,a)-dst(u,b));let T=E.filter(t=>dst(u,t)<=r).slice(0,3);if(!T.length&&E.length&&dst(u,E[0])<=16)T=[E[0]];V.frameTo([u,...T])}
 // ---- proposition puis confirmation (deuxième toucher OU bouton VALIDER)
 function propose(key,html,fn,extra){if(G.PV&&G.PV.key===key){runPV();needR=1;ui();return}const s=G.sel,sv=(extra&&extra.secu)||0,dv=s&&s.hack?diveProg(key,html):null;if(dv){const b=diveBloc(s,key,sv);if(b){G.PV=null;say(b);needR=1;ui();return}}G.PV=Object.assign({key,fn,dive:dv,du:s,cell:G.tapXZ},extra||{});say(html+(extra&&extra.alt?" "+extra.alt:"")+(dv?diveInfo(dv,sv):"")+"<br><span style='color:#7affc8'>Touche encore, ou appuie sur VALIDER.</span>");needR=1;ui();sfx("ui")}
-function act(u){u.act=0;G.UNDO=null;needR=1;ui()}
+/* 19/12 · DOUBLE DÉTENTE du Tireur : après son 1er tir au pistolet, il garde son action pour un 2e tir (à −10 %) */
+function act(u){if(u&&u.perk==="tireur"&&u.fac==="p"&&u.ddn===1&&!u.dd2&&G.phase==="p"&&u.gun&&GUN[u.gun]&&/pistolet|revolver/i.test(GUN[u.gun].n)){u.dd2=1;G.UNDO=null;needR=1;G.fx.push({t:"float",u,x:u.x,z:u.z-.3,txt:"DOUBLE DÉTENTE : ENCORE UN TIR",col:"#ffd27a"});ui();return}u.act=0;G.UNDO=null;needR=1;ui()}
 
 // ---- 12/12 · PIRATER = PLONGER : la vraie console de plongée s'ouvre par-dessus le combat
 // Chaque obstacle se pirate toujours avec le même programme (docs\00_guide\PLAN_CONTRATS_V1.md, section 3).
@@ -12390,12 +12395,13 @@ function handle(h){const sel=G.sel,u=h.u,x=h.x,z=h.z;G.tapXZ={x,z};G.hkOpen=null
  if(u&&u.fac!=="p"){if(u.ally){say("Cette tourelle est de ton côté.");return}if(u.off||u.sleep){say(u.off?"Tourelle éteinte.":"Tourelle en veille : elle peut se réveiller.");return}
   if(!sel.act){say(sel.nm+" a déjà agi ce tour.");return}
   // 19/12 · collé à l'ennemi : on tire à bout portant si l'arme le permet (presque sûr), le coup au corps à corps devient le choix « plutôt »
-  if(adjacent(sel,u)&&MEL[sel.mw].dmg>0&&!G.frappe&&!egorgeable(sel,u)&&sel.gun&&GUN[sel.gun]&&line(sel,u)&&dst(sel,u)<=GUN[sel.gun].r){const g=GUN[sel.gun],cv=coverAt(u.x,u.z,sel),pp=Math.round(chance(sel,u)*100),dm=dmgCalc(g.dmg,!!cv,u.arm),pm=Math.round(meleeP(sel,u)*100);
+  if(sel.wsel&&sel.lame&&!adjacent(sel,u)){say("<b>"+MEL[sel.mw].n+"</b> : il faut être collé à "+u.nm+". Approche-toi, ou prends ton arme à feu en haut à gauche.");return}
+  if(adjacent(sel,u)&&MEL[sel.mw].dmg>0&&!G.frappe&&(sel.wsel?!sel.lame:!egorgeable(sel,u))&&sel.gun&&GUN[sel.gun]&&line(sel,u)&&dst(sel,u)<=GUN[sel.gun].r){const g=GUN[sel.gun],cv=coverAt(u.x,u.z,sel),pp=Math.round(chance(sel,u)*100),dm=Math.round(dmgCalc(g.dmg,!!cv,u.arm)*sniperK(sel,u)),pm=Math.round(meleeP(sel,u)*100);
    return propose("u"+u.id,"<b>"+g.n+" à bout portant</b> sur "+u.nm+" <span style='color:#ff9a3c'>"+stars(u.tier||1)+"</span> : "+(g.pel?g.b+" plombs":g.b+" balle"+(g.b>1?"s":""))+" à "+pp+" %, "+dm+" dégâts chacune"+(cv?" (il est à couvert : dégâts ÷ 2)":"")+".",()=>{startBurst(sel,u);act(sel)},{pvU:u,alt:"<button class='alt' onclick='frapperPlutot("+u.id+")'>FRAPPER PLUTÔT · "+pm+" %</button>"})}
   if(adjacent(sel,u)&&MEL[sel.mw].dmg>0&&egorgeable(sel,u))return propose("u"+u.id+"e","<b>Égorger</b> "+u.nm+" : il ne t'a pas vu. Hors de combat d'un coup, sans un bruit.",()=>{strike(sel,u);act(sel)},{pvU:u});
   if(adjacent(sel,u)&&MEL[sel.mw].dmg>0){const p=Math.round(meleeP(sel,u)*100),dm=meleeDmg(sel,u);return propose("u"+u.id+(G.frappe?"m":""),"<b>"+MEL[sel.mw].n+"</b> sur "+u.nm+" <span style='color:#ff9a3c'>"+stars(u.tier||1)+"</span> : "+p+" % de toucher, "+dm+" dégâts. Les boucliers n'arrêtent pas les lames."+(fallRisk(sel,u)?" <b style='color:#ffb020'>⚠ "+(fallRisk(sel,u)==="*"?"Dos à la coulée : s'il est touché, il y BASCULE.":"Dos au vide : s'il est touché, il TOMBE.")+"</b>":""),()=>{strike(sel,u);alertShot(sel);act(sel)},{pvU:u})}
   const d=dst(sel,u),g=GUN[sel.gun];const LN=line(sel,u);if(!LN){const bc=blockCell(sel,u);BLK={a:{x:sel.x,z:sel.z},b:{x:u.x,z:u.z},c:bc,t:2.2};needR=1;say("Pas de ligne de tir : "+(bc?"un mur bloque (en rouge).":"rien ne passe.")+" Astuce : dos à l'angle d'un mur, on peut se pencher pour tirer (−15 %).");return}if(d>g.r){say("Hors de portée : "+g.r+" cases maximum avec "+g.n+".");return}
-  const cv=coverAt(u.x,u.z,sel),p=Math.round(chance(sel,u)*100),dm=dmgCalc(g.dmg,!!cv,u.arm);
+  const cv=coverAt(u.x,u.z,sel),p=Math.round(chance(sel,u)*100),dm=Math.round(dmgCalc(g.dmg,!!cv,u.arm)*sniperK(sel,u));
   return propose("u"+u.id,"<b>"+g.n+"</b> sur "+u.nm+" <span style='color:#ff9a3c'>"+stars(u.tier||1)+"</span> : "+(g.pel?g.b+" plombs":g.b+" balle"+(g.b>1?"s":""))+" à "+p+" %"+(LN.lean?" <span style='color:#9fe0ff'>(tir penché depuis l'angle : −15 %)</span>":"")+(G.lit&&!sel.nv&&!isLit(u)?" <span style='color:#c08aff'>(cible dans l'ombre : −20 %)</span>":"")+(G.m.cold&&!warmAt(sel)?" <span style='color:#A6E3F0'>(froid : −10 %)</span>":"")+(G.crowd&&G.crowd.size&&crowdBetween(sel,u)?" <span style='color:#EC398E'>(à travers la foule : −20 %)</span>":"")+(G.cmp&&!sel.fly&&epNoGrav(Math.floor(sel.x),Math.floor(sel.z))?" <span style='color:#7ab8ff'>(apesanteur : la rafale te fera reculer d'une case)</span>":"")+(G.cmp&&!u.tur&&!u.fly&&epNoGrav(Math.floor(u.x),Math.floor(u.z))?" <span style='color:#7ab8ff'>(cible en apesanteur : touchée, elle sera repoussée)</span>":"")+" · "+dm+" dégât"+(dm>1?"s":"")+" par "+(g.pel?"plomb":"balle")+(cv?" <span style='color:#9fe0ff'>(à couvert : −"+Math.round(covMal(u.x,u.z,sel)*100)+" % pour toucher, dégâts ÷ 2 · de flanc, plus rien)</span>":"")+(u.sh?" · bouclier "+u.sh+(g.pel?" (arrête toute la décharge)":""):"")+(g.pel&&dst(sel,u)<=2.2&&fallRisk(sel,u)?" <b style='color:#ffb020'>⚠ "+(fallRisk(sel,u)==="*"?"Dos à la coulée : 3 plombs ou plus et il y BASCULE.":"Dos au vide : 3 plombs ou plus et il TOMBE.")+"</b>":""),()=>{startBurst(sel,u);act(sel)},{pvU:u,alt:cerveauAlt(sel,u)})}
  // déplacement
  if(!RC){say(sel.pm>0?"Patiente…":sel.nm+" n'a plus de mouvement ce tour.");return}
@@ -13051,7 +13057,18 @@ const OPT=Object.fromEntries((location.hash.split("&").slice(1)).map(k=>k.split(
   b.onclick=()=>{lab();pn.style.display=pn.style.display==="none"?"flex":"none"};document.body.appendChild(b);document.body.appendChild(pn);window.__labKits=lab;setTimeout(lab,300)}
  // choix de l'arme : celles que le personnage possède vraiment
  const AR=String(OPT.armes||"").split(",").filter(k=>GUN[k]);window.ARMES=AR;
- if(AR.length>1){const w=document.createElement("button");w.style.cssText="position:fixed;left:8px;top:118px;z-index:60;padding:8px 12px;background:#14100c;border:1px solid #9fd8ff;color:#9fd8ff;font:700 12px system-ui;letter-spacing:.06em";
+ // 19/12 (Flo) : l'avatar voit ses armes à l'écran et choisit (pistolet, fusil… ou la lame) ; les autres gardent le bouton qui fait tourner les armes
+ const AVB=!!OPT.av;
+ if(AVB){const w=document.createElement("div");w.id="armeBtn";w.style.cssText="position:fixed;left:8px;top:118px;z-index:60;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100vw - 16px)";let sig="";
+  const wl=()=>{const p=G&&G.P3&&G.P3[0];if(!p)return;if(p.wsel===undefined){p.wsel=1;p.lame=p.perk==="ombre"&&MEL[p.mw]&&MEL[p.mw].dmg>0?1:0}
+   const court=n=>(/lunette/i.test(n)?"FUSIL À LUNETTE":/pompe/i.test(n)?"POMPE":/sniper|précision/i.test(n)?"FUSIL SNIPER":/assaut/i.test(n)?"FUSIL D'ASSAUT":/revolver/i.test(n)?"REVOLVER":/pistolet/i.test(n)?(/silencieux/i.test(n)?"PISTOLET SILENCIEUX":"PISTOLET"):n.split(" ")[0]).toUpperCase();
+   const L=(AR.length?AR:[p.gun]).filter(k=>GUN[k]).map(k=>({k,n:GUN[k].n}));if(MEL[p.mw]&&MEL[p.mw].dmg>0)L.push({k:"#lame",n:MEL[p.mw].n});
+   const ub=document.querySelector("[data-u]"),rb=ub&&ub.getBoundingClientRect();if(rb&&rb.top>320)w.style.top=Math.round(rb.top-(w.offsetHeight||36)-10)+"px";/* en portrait : juste au-dessus des boutons du bas, la carte reste dégagée */
+   const cur=p.lame?"#lame":p.gun,s2=L.map(o=>o.k).join()+"|"+cur;if(s2===sig)return;sig=s2;
+   w.innerHTML=L.map(o=>'<button data-w="'+o.k+'" style="padding:6px 9px;white-space:nowrap;border-radius:3px;background:'+(o.k===cur?'#3a2c14':'#14100c')+';border:1px solid '+(o.k===cur?'#ffd27a':'#4a5866')+';color:'+(o.k===cur?'#ffd27a':'#9fb4c4')+';font:700 10px system-ui;letter-spacing:.05em">'+(o.k===cur?'▶ ':'')+court(o.n)+'</button>').join("")};
+  w.onclick=e=>{const b=e.target.closest("[data-w]"),p=G&&G.P3&&G.P3[0];if(!b||!p||G.over||busy())return;const k=b.dataset.w;if(k==="#lame")p.lame=1;else{p.lame=0;p.gun=k}G.PV=null;sig="";wl();try{ui()}catch(er){}};
+  document.body.appendChild(w);setInterval(wl,400)}
+ else if(AR.length>1){const w=document.createElement("button");w.style.cssText="position:fixed;left:8px;top:118px;z-index:60;padding:8px 12px;background:#14100c;border:1px solid #9fd8ff;color:#9fd8ff;font:700 12px system-ui;letter-spacing:.06em";
   const wl=()=>{const p=G&&G.P3&&G.P3[0];w.textContent="ARME : "+(p?GUN[p.gun].n:"")+" ⇄"};w.id="armeBtn";w.onclick=()=>{const p=G.P3[0];if(!p||G.over||busy())return;p.gun=AR[(AR.indexOf(p.gun)+1)%AR.length];wl();try{ui()}catch(e){}};document.body.appendChild(w);setInterval(wl,800)}
  // nouvelle partie (réessayer) : on repart avec tout son matériel
  const st3=start;start=function(i){st3(i);if(G.m.id!==id)return;G.used={};try{const a=OPT.av&&JSON.parse(decodeURIComponent(OPT.av));if(a&&a.pvmax&&G.P3[0]){G.P3[0].max=a.pvmax;G.P3[0].hp=Math.max(1,Math.min(a.pvmax,a.hp))}}catch(e){}if(AR.length)G.P3[0].gun=AR[0];if(window.__labKits)window.__labKits();

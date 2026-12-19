@@ -257,7 +257,9 @@ h3{margin:22px 0 8px;font:600 12px var(--ui);letter-spacing:.24em;text-transform
    PROJET X — hub, étape 1 : le bar et la fiche de Marek
    Tout ce qui se débloque au fil du jeu est décrit dans DEBLOCAGES.
    ===================================================================== */
-const IMG = n => 'assets/img/' + n + '.jpg';
+// 19/12 : images pas encore générées → on montre une image proche en attendant (à retirer quand Flo les range dans assets\img)
+const IMG_REPLI = {av_sniper_h:'av_tireur_h', av_sniper_f:'av_tireur_f'};
+const IMG = n => 'assets/img/' + (IMG_REPLI[n] || n) + '.jpg';
 const $ = id => document.getElementById(id);
 
 /* ---------- Ce que le joueur voit, selon sa progression ---------- */
@@ -557,7 +559,7 @@ function vendre(chez, retour) {
   f.querySelectorAll('[data-v]').forEach(b => b.onclick = () => fin(vendreUn(b.dataset.v)));
   f.querySelectorAll('[data-vt]').forEach(b => b.onclick = () => { const a = L.find(x => x.k === b.dataset.vt); let g = 0; for (let i = 0; i < a.n; i++) g += vendreUn(a.k); fin(g); });
 }
-const GUNS_INFO = {poche:{n:'pistolet de poche',d:4,r:5,p:2}, pochesil:{n:'pistolet de poche silencieux',d:4,r:5,p:2}, pompea:{n:'pompe artisanal',d:'4×6',r:4,p:1}, pist:{n:'pistolet',d:6,r:9,p:4}, psil:{n:'pistolet silencieux',d:6,r:8,p:4}, rev:{n:'revolver',d:8,r:9,p:4}, pompe:{n:'fusil à pompe',d:'5×6',r:5,p:2}, carab:{n:'carabine',d:8,r:14,p:6},
+const GUNS_INFO = {lunette:{n:'fusil à lunette bas de gamme',d:10,r:18,p:3}, poche:{n:'pistolet de poche',d:4,r:5,p:2}, pochesil:{n:'pistolet de poche silencieux',d:4,r:5,p:2}, pompea:{n:'pompe artisanal',d:'4×6',r:4,p:1}, pist:{n:'pistolet',d:6,r:9,p:4}, psil:{n:'pistolet silencieux',d:6,r:8,p:4}, rev:{n:'revolver',d:8,r:9,p:4}, pompe:{n:'fusil à pompe',d:'5×6',r:5,p:2}, carab:{n:'carabine',d:8,r:14,p:6},
   pl:{n:'pistolet lourd',d:9,r:9,p:4}, fa:{n:'fusil d’assaut',d:'7×3',r:12,p:5}, auto:{n:'pistolet automatique',d:'5×4',r:8,p:3}, pompet:{n:'pompe tactique',d:'6×6',r:6,p:2}, snip:{n:'fusil de précision',d:14,r:22,p:9}, fah:{n:'fusil d’assaut HQ',d:'10×3',r:13,p:6}, snipq:{n:'fusil sniper',d:18,r:24,p:10}};
 Object.values(GUNS_INFO).forEach(g => { if (typeof g.d === 'string') { const [a, b] = g.d.split('×').map(Number); g.d = a * b + ' (' + a + '×' + b + ')'; g.dv = a * b; } else g.dv = g.d; g.d = String(g.d); });
 Object.values(GUNS_INFO).forEach(g => { g.d = g.d; });
@@ -647,12 +649,16 @@ const PROFILS = {
     talent:['Mur de chair', 'Armure +1 en permanence : chaque tir qui le touche fait un peu moins mal.'], cb:{hp:62,arm:3,sh:0,pm:6,tir:8,esq:3,rf:5,corps:8,mel:11,sf:7,vue:15,gun:'pompea',mw:'batte'}, armes:['pompea','poche']},
   cerveau: {nom:'Le Cerveau', s:'Un plongeur · il démarre avec sa console', av:'Il pirate portes, caméras et tourelles dès le premier combat, 2 cases plus loin que les autres · une fois par combat, il grille l’arme d’un ennemi (Coupe-circuit : plus de tir pendant 2 tours).', carac:[4,6,6,8,7,6,6,5,7,5], comp:{'Piratage':6,'Électronique':6,'Enquête':5,'Discrétion':4,'Pistolet':4,'Esquive':4},
     talent:['Doigts de fée', '+2 à tous les jets de Piratage et d’Électronique. En combat, dès qu’il a une console, il pirate 2 cases plus loin que les autres.'], cb:{hp:48,arm:1,sh:1,pm:6,tir:8,esq:5,rf:6,corps:4,mel:5,sf:7,vue:17,gun:'poche',mw:'couteau',hack:1,pb:2}, armes:['poche']},
-  tireur:  {nom:'Le Tireur', s:'Précis et rapide · pistolet standard', av:'+15 % pour toucher sur chaque tir, et il voit plus loin que tout le monde.', carac:[6,8,7,5,5,7,5,5,7,5], comp:{'Arme d’épaule':6,'Pistolet':5,'Esquive':5,'Athlétisme':4,'Arme lourde':4,'Discrétion':3},
+  tireur:  {nom:'Le Tireur', s:'Le flingueur · rapide, il bouge et il arrose · pistolet standard', av:'+15 % pour toucher sur chaque tir · DOUBLE DÉTENTE : il tire 2 fois par tour au pistolet (la 2e balle à −10 %).', carac:[6,8,7,5,5,7,5,5,7,5], comp:{'Arme d’épaule':6,'Pistolet':5,'Esquive':5,'Athlétisme':4,'Arme lourde':4,'Discrétion':3},
     talent:['Œil de lynx', 'Il voit plus loin que les autres et touche mieux à longue distance.'], cb:{hp:50,arm:1,sh:1,pm:7,tir:11,esq:5,rf:7,corps:6,mel:6,sf:7,vue:18,gun:'pist',mw:'couteau'}, armes:['pist']},
   ombre:   {nom:'L’Ombre', s:'Discret, silencieux · couteau et pistolet silencieux', av:'8 cases de mouvement, un pistolet silencieux dès le départ, et il ÉGORGE d’un coup un ennemi qui ne l’a pas vu, sans un bruit.', carac:[5,8,8,6,5,6,5,5,7,6], comp:{'Discrétion':7,'Mêlée':6,'Esquive':6,'Pistolet':4,'Crochetage':5,'Athlétisme':4},
     talent:['Pas de loup', 'Il se déplace plus loin et frappe fort au corps-à-corps. On le voit rarement venir.'], cb:{hp:46,arm:1,sh:0,pm:8,tir:9,esq:7,rf:8,corps:5,mel:12,sf:7,vue:16,gun:'pochesil',mw:'couteau'}, armes:['pochesil']},
   parleur: {nom:'Le Beau parleur', s:'Il négocie, il baratine · tout lui coûte moins cher', av:'−20 % dans les boutiques, +20 % de paie · au début de chaque petit boulot, il baratine le plus faible des ennemis, qui s’en va sans combattre.', carac:[5,6,5,6,4,7,6,8,6,7], comp:{'Persuasion':6,'Baratin':6,'Marchandage':6,'Intimidation':4,'Pistolet':4,'Esquive':4},
-    talent:['Langue d’argent', 'Mercenaires et boutiques lui coûtent 20 % de moins, et les petits boulots lui rapportent un peu plus.'], cb:{hp:48,arm:1,sh:1,pm:6,tir:9,esq:5,rf:6,corps:5,mel:6,sf:8,vue:16,gun:'poche',mw:'couteau'}, armes:['poche']}};
+    talent:['Langue d’argent', 'Mercenaires et boutiques lui coûtent 20 % de moins, et les petits boulots lui rapportent un peu plus.'], cb:{hp:48,arm:1,sh:1,pm:6,tir:9,esq:5,rf:6,corps:5,mel:6,sf:8,vue:16,gun:'poche',mw:'couteau'}, armes:['poche']},
+  // 19/12 (Flo et son fils) : le Sniper remplace le Beau parleur à la création (le Beau parleur reste pour les anciennes sauvegardes)
+  sniper:  {nom:'Le Sniper', s:'Il tue de loin · fusil à lunette bas de gamme', av:'Tir posé : s’il n’a pas bougé de son tour, +25 % pour toucher et dégâts ×1,5 · un ennemi qui ne l’a pas vu prend le double · portée 18 cases.', carac:[5,7,7,5,5,8,6,5,8,5], comp:{'Arme d’épaule':7,'Discrétion':5,'Pistolet':4,'Esquive':4,'Enquête':4,'Athlétisme':3},
+    talent:['Œil de faucon', 'Il voit plus loin que tout le monde et ne rate presque jamais quand il prend le temps de viser.'], cb:{hp:48,arm:1,sh:0,pm:6,tir:11,esq:4,rf:6,corps:5,mel:6,sf:8,vue:20,gun:'lunette',mw:'couteau'}, armes:['lunette','poche']}};
+const PROFILS_CREA = ['tank', 'cerveau', 'tireur', 'ombre', 'sniper'];   // les profils proposés à la création (et le nombre d'emplacements)
 const CARAC_N = ['Corps','Réflexes','Dextérité','Intelligence','Technique','Sang-froid','Volonté','Prestance','Perception','Chance'];
 const AVATAR = {nom:'', sous:'', portrait:'av_silhouette', carac:[], comp:[], talent:['',''], inventaire:[]};
 const PERSO = ACTIF === 'alex' ? ALEX : ACTIF === 'yuki' ? YUKI : ACTIF === 'kenji' ? KENJI : ACTIF === 'mateo' ? MATEO : ACTIF === 'avatar' ? AVATAR : null;
@@ -4025,7 +4031,7 @@ async function creationAvatar() {
   cacherMenu(); cacherTexte(); plusPortraits(); jazz(false);
   decor('p00_ruelle'); pluie(.2); hud('<b>Qui es-tu ?</b>');
   await carton('Ton histoire', 'Les autres ont la leur. Celle-ci commence en bas.', 2800);
-  const ids = Object.keys(PROFILS); let profil, sx;
+  const ids = PROFILS_CREA.slice(); let profil, sx;
   for (;;) {   // 19/12 (Flo) : un bouton retour si on s'est trompé d'emplacement ou de profil
     const k = await choisir('Quel genre de survivant ?', ids.map(id => ({t:PROFILS[id].nom, s:PROFILS[id].s + '<br><b style="color:#e9c77b;font-style:normal">' + PROFILS[id].av + '</b>'})).concat([{t:'← Retour', s:'Revenir à l’écran titre et à tes personnages'}]));
     if (k >= ids.length) return retourTitre(false);
@@ -6823,7 +6829,8 @@ if (!VERROU) {
       const lire = n => { try { return JSON.parse(localStorage.getItem(slotKey(n)) || 'null'); } catch(e) { return null; } };
       const nivDe = xp => { let n = 1; for (let i = 0; i < XP_NIV.length; i++) if ((xp || 0) >= XP_NIV[i]) n = i + 1; return n; };
       const box = document.createElement('div'); box.id = 'slots';
-      box.innerHTML = '<h4>TES PERSONNAGES</h4>' + Object.keys(PROFILS).map((x, i) => i + 1).map(n => { const S = lire(n), ok = S && S.cree && S.av;
+      let nbS = PROFILS_CREA.length; for (let n = 9; n > nbS; n--) if (lire(n)) { nbS = n; break; }
+      box.innerHTML = '<h4>TES PERSONNAGES</h4>' + Array.from({length:nbS}, (x, i) => i + 1).map(n => { const S = lire(n), ok = S && S.cree && S.av;
         return `<button class="sl${ok ? '' : ' vide'}${n === SLOT && ok ? ' cur' : ''}" data-sl="${n}">${ok ? S.av.nom + ' · ' + (PROFILS[S.av.profil] || {nom:''}).nom : 'Emplacement libre'}<small>${ok ? 'niveau ' + nivDe(S.xp) + ' · jour ' + (S.jour || 1) + ' · ' + (S.credits || 0) + ' ₵' + (S.diff === 0 ? ' · facile' : S.diff === 2 ? ' · difficile' : '') : 'Créer un nouveau personnage'}</small>${ok ? `<span class="ef" data-ef="${n}">effacer</span>` : ''}</button>`; }).join('');
       $('jouer').after(box);
       box.onclick = e => { e.stopPropagation(); const ef = e.target.closest('[data-ef]');
