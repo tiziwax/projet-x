@@ -586,7 +586,7 @@ const ALEX = {
 /* ---------- VERSION TESTEUR : un code par personnage (VERROU = true seulement dans le pack testeur) ---------- */
 const VERROU = false;
 // 14/12 soir : version testeur SANS code (téléphone, pack) : l'avatar seul, sans TESTS ni Persotest. true seulement dans la copie testeur.
-const TESTEUR = true;
+const TESTEUR = !/[?&]flo\b/.test(location.search);   // version en ligne : sans code ni TESTS ; Flo ajoute ?flo à l'adresse pour retrouver TESTS et Persotest
 const CODES_H = {duxlt4:'marek', '1dm8t9s':'alex', p531ei:'yuki', gt60j2:'kenji', '19ux5sg':'avatar', 'o2erhn':'mateo'};
 const NOMS_PERSO = {avatar:'Ton personnage', marek:'Marek Vasquez', alex:'Alexandre Valmont', yuki:'Yuki « Glitch » Arai', kenji:'Kenji « Zéro-G » Tanaka', mateo:'Mateo « le Passeur » Ortega'};
 function hCode(c) { c = String(c).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, ''); let h = 2166136261; for (const ch of 'px' + c) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
