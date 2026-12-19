@@ -28,7 +28,8 @@ body.modOn .bg,body.modOn #grain,body.modOn #voile{visibility:hidden;animation:n
 #hud.on{opacity:1}#hud b{color:var(--tx);font-weight:600}#hud .cr{color:var(--amb)}
 #son{background:none;border:1px solid var(--ln);color:var(--dim);border-radius:4px;padding:4px 8px;font:inherit;letter-spacing:.1em}
 #reg{background:none;border:1px solid var(--ln);color:var(--dim);border-radius:4px;padding:4px 7px;font:inherit;opacity:.75}
-#regP{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(5,4,3,.72)}#regP.on{display:flex}#regP>div{width:min(380px,90vw);background:#15110d;border:1px solid #3a2f22;border-radius:8px;padding:16px}#regP h4{margin:0 0 4px;font:600 13px system-ui;letter-spacing:.18em;color:#e9c77b}#regP p{margin:0 0 10px;font:13px Georgia,serif;color:#9a8f80}#regL button{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;background:#1c1712;border:1px solid #3a2f22;border-radius:6px;color:#e9e0cf;font:600 14px system-ui}#regL button small{display:block;font:400 12px Georgia,serif;color:#9a8f80;margin-top:3px;line-height:1.35}#regL button.cur{border-color:#e9c77b;background:#2a2116}#regP .titre{background:#1c1712;border:1px solid #e9c77b;color:#e9c77b;border-radius:6px;padding:8px 12px;font:600 13px system-ui;margin:0 6px 6px 0}#regP .ferme{background:none;border:1px solid #3a2f22;color:#9a8f80;border-radius:6px;padding:8px 14px;font:13px system-ui}
+#regP{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(5,4,3,.72)}#regP.on{display:flex}#regP>div{width:min(380px,90vw);background:#15110d;border:1px solid #3a2f22;border-radius:8px;padding:16px}#regP h4{margin:0 0 4px;font:600 13px system-ui;letter-spacing:.18em;color:#e9c77b}#regP p{margin:0 0 10px;font:13px Georgia,serif;color:#9a8f80}#regL button{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;background:#1c1712;border:1px solid #3a2f22;border-radius:6px;color:#e9e0cf;font:600 14px system-ui}#regL button small{display:block;font:400 12px Georgia,serif;color:#9a8f80;margin-top:3px;line-height:1.35}#regL button.cur{border-color:#e9c77b;background:#2a2116}#regSaut h5{margin:6px 0 6px;font:600 11px system-ui;letter-spacing:.16em;color:#7affc8}#regSaut button{background:#13201a;border:1px solid #2f6b52;color:#7affc8;border-radius:6px;padding:8px 11px;font:600 13px system-ui;margin:0 6px 8px 0}#regSaut button:disabled{opacity:.35}#regSaut small{display:block;font:12px Georgia,serif;color:#9a8f80;margin:-2px 0 8px}
+#regP .titre{background:#1c1712;border:1px solid #e9c77b;color:#e9c77b;border-radius:6px;padding:8px 12px;font:600 13px system-ui;margin:0 6px 6px 0}#regP .ferme{background:none;border:1px solid #3a2f22;color:#9a8f80;border-radius:6px;padding:8px 14px;font:13px system-ui}
 /* ---- carton de titre */
 #carton{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;z-index:4}
 #carton h1{margin:0;font:700 clamp(28px,8vw,44px)/1.05 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:#f1e6d3;text-shadow:0 2px 20px #000,0 0 40px rgba(224,162,74,.25);opacity:0;transform:translateY(8px);transition:opacity 1.4s,transform 1.4s,letter-spacing 2.4s}
@@ -238,7 +239,7 @@ h3{margin:22px 0 8px;font:600 12px var(--ui);letter-spacing:.24em;text-transform
  <div class="bg" id="bgA"></div><div class="bg" id="bgB"></div>
  <div id="voile"></div><div id="grain"></div>
  <div class="portrait g" id="pg"></div><div class="portrait d" id="pd"></div>
- <div id="hud"><span id="lieu"></span><span><span class="cr" id="cr"></span> &nbsp; <button id="son">♪ ON</button> <button id="reg" title="Réglages">⚙</button></span></div><div id="regP"><div><h4>RÉGLAGES</h4><p>Difficulté · elle compte dès le prochain combat ou mini-jeu</p><div id="regL"></div><button class="titre">Changer de personnage · écran titre</button> <button class="ferme">Fermer</button></div></div>
+ <div id="hud"><span id="lieu"></span><span><span class="cr" id="cr"></span> &nbsp; <button id="son">♪ ON</button> <button id="reg" title="Réglages">⚙</button></span></div><div id="regP"><div><h4>RÉGLAGES</h4><p>Difficulté · elle compte dès le prochain combat ou mini-jeu</p><div id="regL"></div><div id="regSaut"></div><button class="titre">Changer de personnage · écran titre</button> <button class="ferme">Fermer</button></div></div>
  <div id="kj"></div>
  <div id="carton"><h1 id="ct"></h1><p id="cs"></p></div>
  <div id="texte"><div id="qui"></div><div id="ligne"></div><div id="suite">TOUCHE ▸</div></div>
@@ -772,6 +773,7 @@ const DIFF_S = ['Plus de PV, des soins plus forts, des ennemis plus fragiles et 
   'Ennemis plus solides, plus précis, qui tapent plus fort et voient plus loin ; soins plus faibles ; plongées et technicien plus serrés ; route, vol et vaisseau plus durs. Entre deux missions, tu ne récupères que la moitié des PV perdus.'];
 function diffJeu() { let v = SAVE ? SAVE.diff : null; if (v == null && ACTIF === 'avatar' && SAVE && SAVE.cree) v = 1; if (v == null) { try { const x = localStorage.getItem('px_diff'); v = x == null ? 1 : +x; } catch(e) { v = 1; } } return Math.max(0, Math.min(2, +v || 0)); }
 function poserDiff(v) { v = Math.max(0, Math.min(2, +v || 0)); SAVE.diff = v; try { localStorage.setItem('px_diff', String(v)); } catch(e) {} sauver(); }
+const SAUTS = [{n:2, cr:400}, {n:5, cr:3000}, {n:10, cr:20000}];   // 20/12 · raccourci testeur (Flo)
 function retourTitre(garder) { try { if (garder) sauver(); sessionStorage.removeItem('px_go'); } catch(e) {} location.reload(); }   // 19/12 : revenir à l'écran titre et à ses personnages
 function soinPv(a) { return Math.round(a.pv * [1.5, 1, .7][diffJeu()]); }
 try { localStorage.setItem('px_diff', String(diffJeu())); } catch(e) {}
@@ -6658,8 +6660,14 @@ const ACTIONS = { comptoir, annonces, fiche, habitues, chapitres, croute: auSol(
 /* ---------- Son et démarrage ---------- */
 $('reg').onclick = e => { e.stopPropagation(); clic(300); const d = diffJeu();
   $('regL').innerHTML = DIFF_N.map((n, i) => `<button data-dif="${i}" class="${i === d ? 'cur' : ''}">${n}${i === d ? ' · actuelle' : ''}<small>${DIFF_S[i]}</small></button>`).join('');
+  // 20/12 (Flo) : raccourci testeur, seulement pour Flo (adresse avec ?flo, ou le jeu sur son PC) : sauter au niveau 2, 5 ou 10 avec de quoi s'équiper
+  const RS = $('regSaut'), nv = (ACTIF === 'avatar' && SAVE.cree && SAVE.av) ? niveauAv() : 0;
+  RS.innerHTML = (!TESTEUR && nv) ? '<h5>RACCOURCI TESTEUR · TOI SEUL</h5>' + SAUTS.map(o => `<button data-saut="${o.n}" ${nv >= o.n ? 'disabled' : ''}>Niveau ${o.n}</button>`).join('') + '<small>Ton perso saute directement au niveau choisi, avec des crédits pour t’équiper dans les boutiques. Tu es niveau ' + nv + '.</small>' : '';
   $('regP').classList.add('on'); };
-$('regP').onclick = e => { e.stopPropagation(); const b = e.target.closest('[data-dif]');
+$('regP').onclick = e => { e.stopPropagation(); const sb = e.target.closest('[data-saut]');
+  if (sb && !sb.disabled) { const o = SAUTS.find(x => x.n === +sb.dataset.saut); clic(880); SAVE.xp = Math.max(SAVE.xp || 0, XP_NIV[o.n - 1]); SAVE.credits = Math.max(SAVE.credits || 0, o.cr); SAVE.ap = true; SAVE.pvAv = null; try { majAvatar(); } catch(er) {} sauver();
+    toast('Niveau ' + o.n + ' · ' + SAVE.credits + ' ₵ pour t’équiper'); try { sessionStorage.setItem('px_go', '1'); } catch(er) {} setTimeout(() => location.reload(), 900); return; }
+  const b = e.target.closest('[data-dif]');
   if (b) { poserDiff(+b.dataset.dif); clic(880); toast('Difficulté : ' + DIFF_N[+b.dataset.dif] + ' · dès le prochain combat'); }
   if (e.target.closest('.titre')) { clic(300); return retourTitre(true); }
   if (b || e.target === $('regP') || e.target.closest('.ferme')) $('regP').classList.remove('on'); };
