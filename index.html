@@ -27,6 +27,8 @@ body.modOn .bg,body.modOn #grain,body.modOn #voile{visibility:hidden;animation:n
 #hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);z-index:5;opacity:0;transition:opacity .8s}
 #hud.on{opacity:1}#hud b{color:var(--tx);font-weight:600}#hud .cr{color:var(--amb)}
 #son{background:none;border:1px solid var(--ln);color:var(--dim);border-radius:4px;padding:4px 8px;font:inherit;letter-spacing:.1em}
+#reg{background:none;border:1px solid var(--ln);color:var(--dim);border-radius:4px;padding:4px 7px;font:inherit;opacity:.75}
+#regP{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(5,4,3,.72)}#regP.on{display:flex}#regP>div{width:min(380px,90vw);background:#15110d;border:1px solid #3a2f22;border-radius:8px;padding:16px}#regP h4{margin:0 0 4px;font:600 13px system-ui;letter-spacing:.18em;color:#e9c77b}#regP p{margin:0 0 10px;font:13px Georgia,serif;color:#9a8f80}#regL button{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;background:#1c1712;border:1px solid #3a2f22;border-radius:6px;color:#e9e0cf;font:600 14px system-ui}#regL button small{display:block;font:400 12px Georgia,serif;color:#9a8f80;margin-top:3px;line-height:1.35}#regL button.cur{border-color:#e9c77b;background:#2a2116}#regP .ferme{background:none;border:1px solid #3a2f22;color:#9a8f80;border-radius:6px;padding:8px 14px;font:13px system-ui}
 /* ---- carton de titre */
 #carton{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;z-index:4}
 #carton h1{margin:0;font:700 clamp(28px,8vw,44px)/1.05 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:#f1e6d3;text-shadow:0 2px 20px #000,0 0 40px rgba(224,162,74,.25);opacity:0;transform:translateY(8px);transition:opacity 1.4s,transform 1.4s,letter-spacing 2.4s}
@@ -182,6 +184,7 @@ h3{margin:22px 0 8px;font:600 12px var(--ui);letter-spacing:.24em;text-transform
 /* Persotest */
 /* 13/12 · le ménage des menus : écran titre JOUER / TESTS, rue marchande, nouveautés */
 #accueil .jouer{margin-top:2px;min-width:230px;padding:16px 30px;background:linear-gradient(180deg,#3d3218,#1d160a);border:1px solid #8a6a32;color:#f3d39a;font:700 17px var(--ui);letter-spacing:.35em;border-radius:4px;cursor:pointer}
+#slots{display:flex;flex-direction:column;gap:8px;width:min(360px,92vw);margin-top:4px}#slots .sl{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:11px 14px;background:linear-gradient(180deg,#2a2213,#15100a);border:1px solid #6a5228;color:#f3d39a;font:700 14px var(--ui);letter-spacing:.12em;border-radius:4px;cursor:pointer;text-align:left}#slots .sl small{font:italic 13px var(--rc);letter-spacing:0;color:#cdbf9f;margin-top:3px}#slots .sl.vide{background:transparent;border-style:dashed;color:#9a8a6a}#slots .sl.cur{border-color:#e9c77b;box-shadow:0 0 12px rgba(233,199,123,.25)}#slots .ef{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:1px solid #5a4a30;color:#9a8a6a;font:12px var(--ui);padding:6px 9px;border-radius:4px}#slots h4{margin:2px 0 0;font:600 12px var(--ui);letter-spacing:.3em;color:#9a8a6a;text-align:center}
 #accueil .jouer small{display:block;margin-top:6px;font:italic 14px var(--rc);letter-spacing:0;color:#cdbf9f}
 #accueil .lien{margin-top:16px;background:none;border:none;color:#8a8070;font:600 11px var(--ui);letter-spacing:.2em;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 #accueil .testsB{position:absolute;bottom:26px;background:none;border:1px solid #3a332b;color:#9a8f80;font:600 12px var(--ui);letter-spacing:.35em;padding:10px 20px;border-radius:4px;opacity:.75;cursor:pointer}
@@ -235,7 +238,7 @@ h3{margin:22px 0 8px;font:600 12px var(--ui);letter-spacing:.24em;text-transform
  <div class="bg" id="bgA"></div><div class="bg" id="bgB"></div>
  <div id="voile"></div><div id="grain"></div>
  <div class="portrait g" id="pg"></div><div class="portrait d" id="pd"></div>
- <div id="hud"><span id="lieu"></span><span><span class="cr" id="cr"></span> &nbsp; <button id="son">♪ ON</button></span></div>
+ <div id="hud"><span id="lieu"></span><span><span class="cr" id="cr"></span> &nbsp; <button id="son">♪ ON</button> <button id="reg" title="Réglages">⚙</button></span></div><div id="regP"><div><h4>RÉGLAGES</h4><p>Difficulté · elle compte dès le prochain combat ou mini-jeu</p><div id="regL"></div><button class="ferme">Fermer</button></div></div>
  <div id="kj"></div>
  <div id="carton"><h1 id="ct"></h1><p id="cs"></p></div>
  <div id="texte"><div id="qui"></div><div id="ligne"></div><div id="suite">TOUCHE ▸</div></div>
@@ -309,8 +312,8 @@ const NOMS = {soria:'Soria', crasse:'Professeur Crasse', marek:'Marek', narr:''}
 
 /* ---------- Boutique de Sila (catalogue Partie 7 V2 : prix au bas de la fourchette, marché des Fonds) ---------- */
 const BOUTIQUE = [
-  {r:'soins', id:'PX-SHOP-0161', k:'sandwich', nom:'Sandwich de rue', prix:10, pv:6, txt:'Ce qu’il y a dedans, personne ne le sait vraiment.', ef:'+6 PV · hors combat'},
-  {r:'soins', id:'PX-SHOP-0160', k:'cantine', nom:'Repas de cantine', prix:15, pv:10, txt:'Chaud, épais, toujours le même goût.', ef:'+10 PV · hors combat'},
+  {r:'soins', id:'PX-SHOP-0161', k:'sandwich', nom:'Sandwich de rue', prix:10, pv:6, txt:'Ce qu’il y a dedans, personne ne le sait vraiment.', ef:'+6 PV · en combat, ça prend l’action'},
+  {r:'soins', id:'PX-SHOP-0160', k:'cantine', nom:'Repas de cantine', prix:15, pv:10, txt:'Chaud, épais, toujours le même goût.', ef:'+10 PV · en combat, ça prend l’action'},
   {r:'soins', id:'PX-SHOP-0141', k:'soins', nom:'Petit kit de premiers secours', prix:25, pv:10, txt:'Bandages, désinfectant, une agrafeuse.', ef:'+10 PV · aussi en combat (prend l’action)'},
   {r:'soins', id:'PX-SHOP-0142', k:'medkit', nom:'Medkit de rue', prix:60, pv:20, txt:'Le kit qu’on achète quand on sait qu’on en aura besoin.', ef:'+20 PV · aussi en combat (prend l’action)'},
   {r:'soins', id:'PX-SHOP-0143', k:'medpro', nom:'Medkit professionnel', prix:120, pv:35, txt:'Matériel de clinique, tombé d’un camion.', ef:'+35 PV · aussi en combat (prend l’action)'},
@@ -554,7 +557,7 @@ function vendre(chez, retour) {
   f.querySelectorAll('[data-v]').forEach(b => b.onclick = () => fin(vendreUn(b.dataset.v)));
   f.querySelectorAll('[data-vt]').forEach(b => b.onclick = () => { const a = L.find(x => x.k === b.dataset.vt); let g = 0; for (let i = 0; i < a.n; i++) g += vendreUn(a.k); fin(g); });
 }
-const GUNS_INFO = {poche:{n:'pistolet de poche',d:4,r:5,p:2}, pompea:{n:'pompe artisanal',d:'4×6',r:4,p:1}, pist:{n:'pistolet',d:6,r:9,p:4}, psil:{n:'pistolet silencieux',d:6,r:8,p:4}, rev:{n:'revolver',d:8,r:9,p:4}, pompe:{n:'fusil à pompe',d:'5×6',r:5,p:2}, carab:{n:'carabine',d:8,r:14,p:6},
+const GUNS_INFO = {poche:{n:'pistolet de poche',d:4,r:5,p:2}, pochesil:{n:'pistolet de poche silencieux',d:4,r:5,p:2}, pompea:{n:'pompe artisanal',d:'4×6',r:4,p:1}, pist:{n:'pistolet',d:6,r:9,p:4}, psil:{n:'pistolet silencieux',d:6,r:8,p:4}, rev:{n:'revolver',d:8,r:9,p:4}, pompe:{n:'fusil à pompe',d:'5×6',r:5,p:2}, carab:{n:'carabine',d:8,r:14,p:6},
   pl:{n:'pistolet lourd',d:9,r:9,p:4}, fa:{n:'fusil d’assaut',d:'7×3',r:12,p:5}, auto:{n:'pistolet automatique',d:'5×4',r:8,p:3}, pompet:{n:'pompe tactique',d:'6×6',r:6,p:2}, snip:{n:'fusil de précision',d:14,r:22,p:9}, fah:{n:'fusil d’assaut HQ',d:'10×3',r:13,p:6}, snipq:{n:'fusil sniper',d:18,r:24,p:10}};
 Object.values(GUNS_INFO).forEach(g => { if (typeof g.d === 'string') { const [a, b] = g.d.split('×').map(Number); g.d = a * b + ' (' + a + '×' + b + ')'; g.dv = a * b; } else g.dv = g.d; g.d = String(g.d); });
 Object.values(GUNS_INFO).forEach(g => { g.d = g.d; });
@@ -640,15 +643,15 @@ const MATEO = {
 };
 /* ---------- L'AVATAR du joueur : toujours vu de dos ---------- */
 const PROFILS = {
-  tank:    {nom:'Le Tank', s:'Il encaisse et tient la ligne · fusil à pompe artisanal', carac:[8,5,5,4,5,7,7,5,5,5], comp:{'Mêlée':6,'Arme d’épaule':5,'Athlétisme':6,'Intimidation':6,'Esquive':3,'Pistolet':3},
+  tank:    {nom:'Le Tank', s:'Il encaisse et tient la ligne · fusil à pompe artisanal', av:'62 PV et armure 3 · une fois par combat, quand il tombe, il se relève à 10 PV (Increvable).', carac:[8,5,5,4,5,7,7,5,5,5], comp:{'Mêlée':6,'Arme d’épaule':5,'Athlétisme':6,'Intimidation':6,'Esquive':3,'Pistolet':3},
     talent:['Mur de chair', 'Armure +1 en permanence : chaque tir qui le touche fait un peu moins mal.'], cb:{hp:62,arm:3,sh:0,pm:6,tir:8,esq:3,rf:5,corps:8,mel:11,sf:7,vue:15,gun:'pompea',mw:'batte'}, armes:['pompea','poche']},
-  cerveau: {nom:'Le Cerveau', s:'Un plongeur · les piratages sont plus faciles', carac:[4,6,6,8,7,6,6,5,7,5], comp:{'Piratage':6,'Électronique':6,'Enquête':5,'Discrétion':4,'Pistolet':4,'Esquive':4},
-    talent:['Doigts de fée', '+2 à tous les jets de Piratage et d’Électronique. En combat, dès qu’il a une console, il pirate 2 cases plus loin que les autres.'], cb:{hp:44,arm:1,sh:1,pm:6,tir:8,esq:5,rf:6,corps:4,mel:5,sf:7,vue:17,gun:'poche',mw:'couteau',hack:1,pb:2}, armes:['poche']},
-  tireur:  {nom:'Le Tireur', s:'Précis et rapide · pistolet standard', carac:[6,8,7,5,5,7,5,5,7,5], comp:{'Arme d’épaule':6,'Pistolet':5,'Esquive':5,'Athlétisme':4,'Arme lourde':4,'Discrétion':3},
+  cerveau: {nom:'Le Cerveau', s:'Un plongeur · il démarre avec sa console', av:'Il pirate portes, caméras et tourelles dès le premier combat, 2 cases plus loin que les autres · une fois par combat, il grille l’arme d’un ennemi (Coupe-circuit : plus de tir pendant 2 tours).', carac:[4,6,6,8,7,6,6,5,7,5], comp:{'Piratage':6,'Électronique':6,'Enquête':5,'Discrétion':4,'Pistolet':4,'Esquive':4},
+    talent:['Doigts de fée', '+2 à tous les jets de Piratage et d’Électronique. En combat, dès qu’il a une console, il pirate 2 cases plus loin que les autres.'], cb:{hp:48,arm:1,sh:1,pm:6,tir:8,esq:5,rf:6,corps:4,mel:5,sf:7,vue:17,gun:'poche',mw:'couteau',hack:1,pb:2}, armes:['poche']},
+  tireur:  {nom:'Le Tireur', s:'Précis et rapide · pistolet standard', av:'+15 % pour toucher sur chaque tir, et il voit plus loin que tout le monde.', carac:[6,8,7,5,5,7,5,5,7,5], comp:{'Arme d’épaule':6,'Pistolet':5,'Esquive':5,'Athlétisme':4,'Arme lourde':4,'Discrétion':3},
     talent:['Œil de lynx', 'Il voit plus loin que les autres et touche mieux à longue distance.'], cb:{hp:50,arm:1,sh:1,pm:7,tir:11,esq:5,rf:7,corps:6,mel:6,sf:7,vue:18,gun:'pist',mw:'couteau'}, armes:['pist']},
-  ombre:   {nom:'L’Ombre', s:'Discret, silencieux · couteau et pistolet', carac:[5,8,8,6,5,6,5,5,7,6], comp:{'Discrétion':7,'Mêlée':6,'Esquive':6,'Pistolet':4,'Crochetage':5,'Athlétisme':4},
-    talent:['Pas de loup', 'Il se déplace plus loin et frappe fort au corps-à-corps. On le voit rarement venir.'], cb:{hp:46,arm:1,sh:0,pm:8,tir:9,esq:7,rf:8,corps:5,mel:12,sf:7,vue:16,gun:'poche',mw:'couteau'}, armes:['poche']},
-  parleur: {nom:'Le Beau parleur', s:'Il négocie, il baratine · tout lui coûte moins cher', carac:[5,6,5,6,4,7,6,8,6,7], comp:{'Persuasion':6,'Baratin':6,'Marchandage':6,'Intimidation':4,'Pistolet':4,'Esquive':4},
+  ombre:   {nom:'L’Ombre', s:'Discret, silencieux · couteau et pistolet silencieux', av:'8 cases de mouvement, un pistolet silencieux dès le départ, et il ÉGORGE d’un coup un ennemi qui ne l’a pas vu, sans un bruit.', carac:[5,8,8,6,5,6,5,5,7,6], comp:{'Discrétion':7,'Mêlée':6,'Esquive':6,'Pistolet':4,'Crochetage':5,'Athlétisme':4},
+    talent:['Pas de loup', 'Il se déplace plus loin et frappe fort au corps-à-corps. On le voit rarement venir.'], cb:{hp:46,arm:1,sh:0,pm:8,tir:9,esq:7,rf:8,corps:5,mel:12,sf:7,vue:16,gun:'pochesil',mw:'couteau'}, armes:['pochesil']},
+  parleur: {nom:'Le Beau parleur', s:'Il négocie, il baratine · tout lui coûte moins cher', av:'−20 % dans les boutiques, +20 % de paie · au début de chaque petit boulot, il baratine le plus faible des ennemis, qui s’en va sans combattre.', carac:[5,6,5,6,4,7,6,8,6,7], comp:{'Persuasion':6,'Baratin':6,'Marchandage':6,'Intimidation':4,'Pistolet':4,'Esquive':4},
     talent:['Langue d’argent', 'Mercenaires et boutiques lui coûtent 20 % de moins, et les petits boulots lui rapportent un peu plus.'], cb:{hp:48,arm:1,sh:1,pm:6,tir:9,esq:5,rf:6,corps:5,mel:6,sf:8,vue:16,gun:'poche',mw:'couteau'}, armes:['poche']}};
 const CARAC_N = ['Corps','Réflexes','Dextérité','Intelligence','Technique','Sang-froid','Volonté','Prestance','Perception','Chance'];
 const AVATAR = {nom:'', sous:'', portrait:'av_silhouette', carac:[], comp:[], talent:['',''], inventaire:[]};
@@ -657,12 +660,15 @@ const SAVE0_MATEO = {credits:60, vu:{}, son:true, conso:{}, equip:{}, inv:['pist
 const SAVE0_ALEX = {credits:2500, vu:{}, son:true, conso:{}, equip:{}, inv:['costume','terminal','carnet','badgev','pistolet','stylo'], drap:{}, a00:false, rep:0};
 const SAVE0_YUKI = {credits:420, trace:0, vu:{}, son:true, conso:{}, equip:{}, inv:['console','cable','badgeY','pistoletY'], drap:{}, y01:false, rep:0};
 const SAVE0_KENJI = {credits:180, vu:{}, son:true, conso:{}, equip:{}, inv:['plaque','blouson','pistolet','outils','amende'], drap:{}, rep:0};
-const SAVE0_AV = {credits:12, xp:0, rue:0, jour:1, logement:'carton', vu:{}, son:true, conso:{sandwich:2}, equip:{}, inv:[], drap:{}, cree:false, ap:false};
+const SAVE0_AV = {credits:12, xp:0, rue:0, jour:1, logement:'carton', vu:{}, son:true, conso:{sandwich:5}, equip:{}, inv:[], drap:{}, cree:false, ap:false};
 /* ---------- MODE TEST : tout est débloqué, on saute à n'importe quel chapitre ---------- */
 const TEST = !VERROU && !TESTEUR && (() => { try { return localStorage.getItem('px_test') === '1'; } catch(e) { return false; } })();
 // 13/12 : hors tests, on joue toujours l'avatar (les autres persos sont dans TESTS en attendant leurs DLC)
 if (!VERROU && !TEST && ACTIF !== 'avatar') { try { localStorage.setItem('px_actif', 'avatar'); location.reload(); } catch(e) {} }
-const SKEY = ACTIF === 'avatar' && TEST ? 'px_save_av_test' : ACTIF === 'alex' ? 'px_save_alex' : ACTIF === 'yuki' ? 'px_save_yuki' : ACTIF === 'kenji' ? 'px_save_kenji' : ACTIF === 'mateo' ? 'px_save_mateo' : ACTIF === 'avatar' ? 'px_save_av' : 'px_save';
+// 19/12 · plusieurs personnages : 5 emplacements (un par profil si on veut tout essayer)
+const SLOT = (() => { try { return Math.max(1, Math.min(5, +localStorage.getItem('px_slot') || 1)); } catch(e) { return 1; } })();
+const slotKey = n => n > 1 ? 'px_save_av_' + n : 'px_save_av';
+const SKEY = ACTIF === 'avatar' && TEST ? 'px_save_av_test' : ACTIF === 'avatar' ? slotKey(SLOT) : ACTIF === 'alex' ? 'px_save_alex' : ACTIF === 'yuki' ? 'px_save_yuki' : ACTIF === 'kenji' ? 'px_save_kenji' : ACTIF === 'mateo' ? 'px_save_mateo' : ACTIF === 'avatar' ? 'px_save_av' : 'px_save';
 
 const CHAPITRES = {
   mateo: [['Prologue · Un camion, trois avis de saisie', () => prologueMateo(), []], ['Mission 1 · Course ordinaire', () => mission1Mateo(), ['mt00']], ['Mission 2 · Dette et détour', () => mission2Mateo(), ['mt00','mt01']], ['Mission 3 · La cargaison parle', () => mission3Mateo(), ['mt00','mt01','mt02']], ['Mission 4 · Chasse ouverte', () => mission4Mateo(), ['mt00','mt01','mt02','mt03']], ['Mission 5 · Passages interdits', () => mission5Mateo(), ['mt00','mt01','mt02','mt03','mt04']], ['Mission 6 · Dernière livraison', () => mission6Mateo(), ['mt00','mt01','mt02','mt03','mt04','mt05']], ['Épilogue · Soria n’accorde pas de crédit', () => epilogueMateo(), ['mt00','mt01','mt02','mt03','mt04','mt05','mt06']]],
@@ -716,7 +722,7 @@ function majAvatar() {
   if (ACTIF !== 'avatar' || !SAVE.av) return;
   const P = PROFILS[SAVE.av.profil], n = niveauAv();
   AVATAR.nom = SAVE.av.nom; AVATAR.sous = P.nom + ' · niveau ' + n + ' · ' + (SAVE.ap ? 'Les Fonds, Acheron' : 'un carton, quelque part dans les Fonds');
-  AVATAR.portrait = SAVE.av.img;
+  AVATAR.portrait = SAVE.av.img; if (SAVE.av.profil === 'cerveau' && !SAVE.console) SAVE.console = 'basique';
   AVATAR.carac = CARAC_N.map((c, i) => [c, P.carac[i]]);
   AVATAR.comp = Object.entries(P.comp).concat([['Connaissance de la rue', 2 + Math.min(4, SAVE.rue || 0)]]);
   AVATAR.talent = P.talent;
@@ -734,7 +740,7 @@ function majAvatar() {
 function armesAv() { const P = PROFILS[SAVE.av.profil], V = SAVE.vendus || [], L = P.armes.filter(g => !V.includes(g)); ARMES_AV.forEach(a => { if (SAVE.equip[a.k] && !L.includes(a.gun)) L.push(a.gun); }); const val = g => { const a = ARMES_AV.find(x => x.gun === g); return a ? a.prix : 0; }; return L.sort((a, b) => val(b) - val(a)); }
 function statsCombatAv() {
   const P = PROFILS[SAVE.av.profil], n = niveauAv(), c = Object.assign({}, P.cb);
-  c.nm = SAVE.av.nom.toUpperCase().slice(0, 14); c.hp += 3 * (n - 1); c.tir += Math.floor((n - 1) / 2);
+  c.nm = SAVE.av.nom.toUpperCase().slice(0, 14); c.perk = SAVE.av.profil; c.hp += 3 * (n - 1); c.tir += Math.floor((n - 1) / 2);
   c.arm += SAVE.equip.casque2 ? 2 : SAVE.equip.casque1 ? 1 : 0;
   c.gun = armesAv()[0];
   const pr = protAv(); if (pr) { c.arm += pr.arm; c.hp += pr.hp || 0; c.pm += pr.pm || 0; }
@@ -742,6 +748,7 @@ function statsCombatAv() {
   if (im('i_oeil')) { c.nv = 1; c.vue += 3; } if (im('i_bras')) c.tir += 2; if (im('i_jambes')) c.pm += 1;
   c.arm += im('i_peau') ? 2 : im('i_cutane') ? 1 : 0; if (im('i_bouclier')) c.sh += 1;
   const lg = LOGEMENTS_AV.find(l => l.k === (SAVE.logement || 'carton')); c.hp += lg ? lg.pv : 0;
+  if (diffJeu() === 0) c.hp = Math.round(c.hp * 1.3);   // 19/12 · Facile : +30 % de PV
   return c;
 }
 // 19/12 · les PV de l'avatar restent d'un combat à l'autre : on mange ou on se soigne depuis la fiche, et on récupère en dormant
@@ -751,6 +758,16 @@ function reposAv() { const lg = LOGEMENTS_AV.find(l => l.k === (SAVE.logement ||
 function avCombat() { const c = statsCombatAv(); c.pvmax = c.hp; c.hp = pvAv(); return c; }
 majAvatar();
 const sauver = () => { try { localStorage.setItem(SKEY, JSON.stringify(SAVE)); } catch(e) {} };
+// 19/12 · la difficulté (Flo) : choisie à la création, changeable à tout moment avec le petit ⚙ en haut.
+// Elle est rangée dans la sauvegarde du perso ET dans localStorage 'px_diff', que lisent le combat, les plongées, le technicien, la route, le vol et le vaisseau.
+const DIFF_N = ['Facile', 'Normal', 'Difficile'];
+const DIFF_S = ['Plus de PV, des soins plus forts, des ennemis plus fragiles et moins précis, plus de temps pour pirater et désamorcer, une route et un vol plus cléments. 3 sandwichs en plus au départ.',
+  'Le jeu tel qu’il est pensé.',
+  'Ennemis plus solides, plus précis, qui tapent plus fort et voient plus loin ; soins plus faibles ; plongées et technicien plus serrés ; route, vol et vaisseau plus durs. Entre deux missions, tu ne récupères que la moitié des PV perdus.'];
+function diffJeu() { let v = SAVE ? SAVE.diff : null; if (v == null && ACTIF === 'avatar' && SAVE && SAVE.cree) v = 1; if (v == null) { try { const x = localStorage.getItem('px_diff'); v = x == null ? 1 : +x; } catch(e) { v = 1; } } return Math.max(0, Math.min(2, +v || 0)); }
+function poserDiff(v) { v = Math.max(0, Math.min(2, +v || 0)); SAVE.diff = v; try { localStorage.setItem('px_diff', String(v)); } catch(e) {} sauver(); }
+function soinPv(a) { return Math.round(a.pv * [1.5, 1, .7][diffJeu()]); }
+try { localStorage.setItem('px_diff', String(diffJeu())); } catch(e) {}
 
 /* =====================================================================
    SON : musique de bar (3 morceaux enchaînés au hasard), pluie synthétisée,
@@ -1041,7 +1058,7 @@ function fiche() {
   <div class="ligne2"><span>PV <b>${SAVE.pv} / ${M.pvMax}</b></span><span>Armure <b>${armureTotale()}</b></span><span>Déplacement <b>${M.deplacement}</b></span></div>` : ''}
   ${ACTIF === 'avatar' && SAVE.av ? (c => `<div class="jauge"><i style="width:${100 * pvAv() / pvMaxAv()}%"></i></div>
   <div class="ligne2"><span>PV <b>${pvAv()} / ${pvMaxAv()}</b></span><span>Armure <b>${c.arm}</b></span><span>Mouvement <b>${c.pm}</b></span></div>
-  <p style="font:13px Georgia,serif;color:#9a8f80;margin:4px 0 0">${pvAv() < pvMaxAv() ? 'Tu pars en mission avec ces PV. Mange ou soigne-toi ci-dessous (touche un objet), ou dors : +' + reposAv() + ' PV par jour là où tu loges.' : 'En pleine forme.'}</p>`)(statsCombatAv()) : ''}
+  <p style="font:13px Georgia,serif;color:#9a8f80;margin:4px 0 0">${diffJeu() === 2 ? 'En Difficile, tu ne récupères que la moitié des PV perdus entre deux missions : mange ou soigne-toi ici.' : 'Tu repars toujours soigné entre deux missions.'} En combat, manger ou te soigner prend ton action du tour.</p>`)(statsCombatAv()) : ''}
   <div class="ligne2" style="margin-top:6px"><span>Crédits <b style="color:var(--amb)">${SAVE.credits} ₵</b></span><span>${ACTIF === 'avatar' ? 'Niveau <b>' + niveauAv() + '</b> · Réputation de la rue <b>' + (SAVE.rue || 0) + '</b></span><span style="display:none">' : ''}${ACTIF === 'yuki' ? 'Trace' : ACTIF === 'kenji' || ACTIF === 'mateo' ? 'Dette' : 'Loyer'} ${ACTIF === 'yuki' ? '<b style="color:var(--rd)">' + (SAVE.trace || 0) + ' / 10</b>' : ACTIF === 'kenji' ? '<b style="color:var(--rd)">' + ((SAVE.kj || {}).dette || 0) + ' ₵</b>' : ACTIF === 'mateo' ? '<b style="color:var(--rd)">' + ((SAVE.mt || {}).dette || 0) + ' ₵</b>' : !mk ? '<b style="color:var(--rd)">520 ₵ · studio du Milieu</b>' : SAVE.drap.loyer === 'an' ? '<b style="color:var(--ok)">payé pour un an</b>' : SAVE.drap.loyer ? '<b style="color:var(--ok)">payé</b>' : '<b style="color:var(--rd)">460 ₵ · en retard</b>'}</span></div>
   ${ACTIF === 'avatar' && !TEST && prochainDeblocage() ? (P => `<div class="prochain"><b>Prochain déblocage · niveau ${P.niv}</b>${P.L.map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(' · ')}</div>`)(prochainDeblocage()) : ''}
   ${mk && !SAVE.drap.loyer && SAVE.credits >= 460 ? '<button class="bt large" id="loyer" style="width:100%;margin-top:10px;min-height:48px">Payer le loyer · 460 ₵</button>' : ''}
@@ -1050,7 +1067,7 @@ function fiche() {
   <h3>Caractéristiques</h3><div class="carac">${M.carac.map(([n, v]) => `<div><b>${v}</b><span>${n}</span></div>`).join('')}</div>
   <h3>Compétences</h3><div class="comp">${M.comp.map(([n, v]) => `<div><span>${n}</span><b>${v}</b></div>`).join('')}</div>
   <h3>Talent</h3><div class="talent"><b>${M.talent[0]}.</b> ${M.talent[1]}</div>
-  ${conso().length ? '<h3>' + (ACTIF === 'avatar' ? 'Manger et se soigner' : 'Consommables') + '</h3><div class="inv">' + conso().map(a => `<button class="obj" data-c="${a.k}" style="background-image:url(${IMG('shop_' + a.k)})"><i>×${SAVE.conso[a.k]}</i><span>${a.nom}</span></button>`).join('') + '</div>' : (ACTIF === 'avatar' ? '<h3>Manger et se soigner</h3><p style="font:13px Georgia,serif;color:#9a8f80">Rien dans le sac. Sila vend de quoi manger et se soigner.</p>' : '')}
+  ${conso().length ? '<h3>' + (ACTIF === 'avatar' ? 'Ton sac de soins' : 'Consommables') + '</h3><div class="inv">' + conso().map(a => `<button class="obj" data-c="${a.k}" style="background-image:url(${IMG('shop_' + a.k)})"><i>×${SAVE.conso[a.k]}</i><span>${a.nom}</span></button>`).join('') + '</div>' : (ACTIF === 'avatar' ? '<h3>Ton sac de soins</h3><p style="font:13px Georgia,serif;color:#9a8f80">Rien dans le sac. Ozi vend des sandwichs, Sila de quoi manger et se soigner.</p>' : '')}
   ${ACTIF === 'avatar' && Object.keys(SAVE.butin || {}).length ? '<h3>Bricoles à revendre</h3><div class="comp">' + Object.keys(SAVE.butin).map(k => { const b = butinInfo(k); return `<div><span>${b.ic || ''} ${b.nom}</span><b>×${SAVE.butin[k]} · ${b.prix} ₵</b></div>`; }).join('') + '</div>' : ''}
   ${ACTIF !== 'avatar' && BOUTIQUE.some(a => SAVE.equip[a.k]) ? '<h3>Matériel acheté</h3><div class="comp">' + BOUTIQUE.filter(a => SAVE.equip[a.k]).map(a => `<div><span>${a.nom}</span><b>${a.arm ? '+' + a.arm : '✓'}</b></div>`).join('') + '</div>' : ''}
   <h3>Équipement</h3><div class="inv">${M.inventaire.map((o, i) => !SAVE.inv.includes(o.id) || o.id === 'soins' ? '' : `<button class="obj${o.quete ? ' quete' : ''}" data-i="${i}" style="background-image:${bgImgs(o.img)}"><span>${o.nom}</span></button>`).join('')}</div>
@@ -1062,8 +1079,8 @@ function fiche() {
     const a = BOUTIQUE.find(x => x.k === b.dataset.c); clic(620);
     $('dImg').style.backgroundImage = 'url(' + IMG('shop_' + a.k) + ')'; $('dNom').textContent = a.nom + ' ×' + SAVE.conso[a.k]; $('dStat').textContent = a.ef; $('dTxt').textContent = a.txt;
     const av = ACTIF === 'avatar', pv0 = av ? pvAv() : SAVE.pv, pvM = av ? pvMaxAv() : MAREK.pvMax;
-    const act = $('dAct'); act.style.display = 'block'; act.disabled = pv0 >= pvM; act.textContent = pv0 >= pvM ? 'PV déjà au maximum' : (a.k === 'sandwich' || a.k === 'cantine' ? 'Manger' : 'Se soigner') + ' · +' + a.pv + ' PV';
-    act.onclick = e => { e.stopPropagation(); SAVE.conso[a.k]--; if (!SAVE.conso[a.k]) delete SAVE.conso[a.k]; const nv = Math.min(pvM, pv0 + a.pv); if (av) SAVE.pvAv = nv; else SAVE.pv = nv; sauver(); clic(880); fermerDetail(); toast(a.nom + ' : ' + nv + ' / ' + pvM + ' PV'); fiche(); };
+    const act = $('dAct'); act.style.display = 'block'; act.disabled = pv0 >= pvM; act.textContent = pv0 >= pvM ? 'PV déjà au maximum' : (a.k === 'sandwich' || a.k === 'cantine' ? 'Manger' : 'Se soigner') + ' · +' + soinPv(a) + ' PV';
+    act.onclick = e => { e.stopPropagation(); SAVE.conso[a.k]--; if (!SAVE.conso[a.k]) delete SAVE.conso[a.k]; const nv = Math.min(pvM, pv0 + soinPv(a)); if (av) SAVE.pvAv = nv; else SAVE.pv = nv; sauver(); clic(880); fermerDetail(); toast(a.nom + ' : ' + nv + ' / ' + pvM + ' PV'); fiche(); };
     $('detail').classList.add('on');
   });
   f.querySelectorAll('.obj[data-i]').forEach(b => b.onclick = () => {
@@ -1312,7 +1329,7 @@ async function sceneBar() {
 function combat(id) {
   return new Promise(res => {
     jazz(false); pluie(0);
-    const f = document.createElement('iframe'); f.id = 'combat'; const SOINS = ['soins', 'medkit', 'medpro'], kits = SOINS.filter(k => (SAVE.conso || {})[k] > 0).map(k => k + ':' + SAVE.conso[k]).join(',');
+    const f = document.createElement('iframe'); f.id = 'combat'; const SOINS = ['sandwich', 'cantine', 'soins', 'medkit', 'medpro'], kits = SOINS.filter(k => (SAVE.conso || {})[k] > 0).map(k => k + ':' + SAVE.conso[k]).join(',');
     const PTm = window.PT_ON;
     const armes = PTm ? 'fa,psil' : ACTIF === 'avatar' ? armesAv().join(',') : ACTIF === 'yuki' ? 'pist' : ACTIF === 'mateo' ? [SAVE.inv.includes('pompeM') ? 'pompea' : '', SAVE.inv.includes('plourd') ? 'pl' : '', SAVE.inv.includes('pistolet') ? 'pist' : ''].filter(Boolean).join(',') : [SAVE.inv.includes('fusil') ? 'fa' : '', SAVE.inv.includes('pistolet') ? 'pist' : ''].filter(Boolean).join(',');
     const v3d = en3d(id), conesOff = (() => { try { return localStorage.getItem('px_cones') === '0'; } catch(e) { return false; } })();
@@ -1321,7 +1338,8 @@ function combat(id) {
     const ecoute = e => { const d = e.data; if (!d || d.type !== 'combat-fin' || d.id !== id.split('&')[0]) return;
       removeEventListener('message', ecoute); f.classList.remove('on'); setTimeout(() => f.remove(), 600);
       if (!PTm) { if (d.win && d.used) for (const k in d.used) if (SAVE.conso[k]) SAVE.conso[k] = Math.max(0, SAVE.conso[k] - d.used[k]);
-        if (ACTIF === 'avatar') { SAVE.pvAv = d.win ? Math.max(1, d.pv | 0) : Math.max(1, Math.round(pvMaxAv() * .25));
+        if (ACTIF === 'avatar') { SAVE.pvAv = null;   // 19/12 (Flo) : on repart soigné entre deux missions
+          if (diffJeu() === 2) { const m = pvMaxAv(), p = d.win ? Math.max(0, d.pv || 0) : 0; SAVE.pvAv = Math.min(m, Math.max(1, p + Math.ceil((m - p) / 2))); }   // Difficile : la moitié des PV perdus
           // 19/12 · le butin ramassé sur les ennemis : il part dans ton sac, tu le revends en boutique
           if (d.win && (d.butin && d.butin.length || d.butinCr)) { SAVE.butin = SAVE.butin || {}; (d.butin || []).forEach(k => SAVE.butin[k] = (SAVE.butin[k] || 0) + 1); if (d.butinCr) SAVE.credits += d.butinCr;
             setTimeout(() => { $('cr').textContent = SAVE.credits + ' ₵'; toast('Butin : ' + butinTxt(d.butin || []) + (d.butinCr ? (d.butin && d.butin.length ? ' · ' : '') + d.butinCr + ' ₵ ramassés' : '') + ' · à revendre en boutique'); }, 900); } }
@@ -4007,17 +4025,16 @@ async function creationAvatar() {
   decor('p00_ruelle'); pluie(.2); hud('<b>Qui es-tu ?</b>');
   await carton('Ton histoire', 'Les autres ont la leur. Celle-ci commence en bas.', 2800);
   const ids = Object.keys(PROFILS);
-  const k = await choisir('Quel genre de survivant ?', ids.map(id => ({t:PROFILS[id].nom, s:PROFILS[id].s})).concat([{t:'Création libre', s:'Tu choisis ton point fort et ta silhouette'}]));
-  let profil = ids[k];
-  if (k === ids.length) {
-    const j = await choisir('Ce qui t’a gardé en vie jusqu’ici ?', [{t:'Tes poings', s:'Corps, mêlée, armure'}, {t:'Ta tête', s:'Intelligence, piratage'}, {t:'Ton œil', s:'Réflexes, tir'}, {t:'Ton silence', s:'Discrétion, couteau'}, {t:'Ta langue', s:'Prestance, baratin'}]);
-    profil = ids[j];
-  }
+  const k = await choisir('Quel genre de survivant ?', ids.map(id => ({t:PROFILS[id].nom, s:PROFILS[id].s + '<br><b style="color:#e9c77b;font-style:normal">' + PROFILS[id].av + '</b>'})));
+  const profil = ids[k];
   const sx = await choisir('Ta silhouette', [{t:'Homme', s:''}, {t:'Femme', s:''}]);
   const img = 'av_' + profil + '_' + (sx ? 'f' : 'h');
   await narr(['De dos, sous la pluie. On ne verra jamais ton visage : c’est toi qui le mets.']);
   const nom = await saisirNom(sx ? 'Nyx' : 'Rook');
-  SAVE.av = {profil, sexe: sx ? 'f' : 'h', img, nom}; SAVE.cree = true; SAVE.credits = 12;
+  const dif = await choisir('La difficulté · tu pourras la changer quand tu veux avec ⚙ en haut', DIFF_N.map((n, i) => ({t:n, s:DIFF_S[i]})));
+  SAVE.av = {profil, sexe: sx ? 'f' : 'h', img, nom}; SAVE.cree = true; SAVE.credits = 12; SAVE.conso = Object.assign({sandwich:5}, SAVE.conso || {});
+  if (profil === 'cerveau' && !SAVE.console) SAVE.console = 'basique';   // 19/12 : le Cerveau part avec sa console
+  poserDiff(dif); if (dif === 0) SAVE.conso.sandwich = (SAVE.conso.sandwich || 0) + 3;
   majAvatar(); sauver();
   plusPortraits();
   await carton(nom, PROFILS[profil].nom, 2000);
@@ -4201,8 +4218,10 @@ async function croute() {
   cacherMenu(); cacherTexte(); plusPortraits();
   decor('av_ozi|m01_marche_couvert'); hud('<b>Le poteau d’Ozi</b>');
   const nB = niveauAv(), LB = rotListe('bo', BOULOTS.filter(b => TEST || nB >= (b.niv || 1)), 0, b => SAVE.drap['b_' + b.id] > 0), sB = TEST ? null : BOULOTS.filter(b => nB < (b.niv || 1)).sort((a, b) => a.niv - b.niv)[0];
-  const k = await choisir('Les papiers punaisés · niveau ' + nB + (sB ? ' · d’autres boulots au niveau ' + sB.niv : '') + (ACTIF === 'avatar' && pvAv() < pvMaxAv() ? ' · tes PV : ' + pvAv() + ' / ' + pvMaxAv() : ''), LB.map(b => ({t:b.titre + ' · ₵' + (b.__fini ? Math.round(b.paie / 2) : b.paie), s:b.s, fini:b.__fini})).concat([{t:'Pas ce soir', s:LB.some(b => !b.__fini) ? '' : 'Tout est fait : de nouveaux boulots arrivent au niveau suivant'}]));
-  if (k >= LB.length) return entrerPlanque(false);
+  const sand = (SAVE.conso || {}).sandwich || 0, ozJ = (SAVE.ozS && SAVE.ozS.j === (SAVE.jour || 1)) ? SAVE.ozS.n : 0;
+  const k = await choisir('Les papiers punaisés · niveau ' + nB + (sB ? ' · d’autres boulots au niveau ' + sB.niv : ''), LB.map(b => ({t:b.titre + ' · ₵' + (b.__fini ? Math.round(b.paie / 2) : b.paie), s:b.s, fini:b.__fini})).concat([{t:'Un sandwich d’Ozi · ₵8', s:'+' + Math.round(6 * [1.5, 1, .7][diffJeu()]) + ' PV · tu en as ' + sand + ' · ' + (2 - ozJ > 0 ? 'encore ' + (2 - ozJ) + ' aujourd’hui' : 'plus rien aujourd’hui, reviens demain'), off:SAVE.credits < 8 || ozJ >= 2}, {t:'Pas ce soir', s:LB.some(b => !b.__fini) ? '' : 'Tout est fait : de nouveaux boulots arrivent au niveau suivant'}]));
+  if (k === LB.length) { SAVE.credits -= 8; SAVE.conso.sandwich = sand + 1; SAVE.ozS = {j:SAVE.jour || 1, n:ozJ + 1}; sauver(); $('cr').textContent = SAVE.credits + ' ₵'; toast('Un sandwich de plus · −8 ₵'); await attendre(800); return croute(); }
+  if (k > LB.length) return entrerPlanque(false);
   const b = LB[k];
   decor(b.img); pluie(.2); hud('<b>' + b.titre + '</b>');
   await narr(b.avant);
@@ -6624,6 +6643,12 @@ const ACTIONS = { comptoir, annonces, fiche, habitues, chapitres, croute: auSol(
   carte: () => toast('Les rues ouvriront avec la première mission.') };
 
 /* ---------- Son et démarrage ---------- */
+$('reg').onclick = e => { e.stopPropagation(); clic(300); const d = diffJeu();
+  $('regL').innerHTML = DIFF_N.map((n, i) => `<button data-dif="${i}" class="${i === d ? 'cur' : ''}">${n}${i === d ? ' · actuelle' : ''}<small>${DIFF_S[i]}</small></button>`).join('');
+  $('regP').classList.add('on'); };
+$('regP').onclick = e => { e.stopPropagation(); const b = e.target.closest('[data-dif]');
+  if (b) { poserDiff(+b.dataset.dif); clic(880); toast('Difficulté : ' + DIFF_N[+b.dataset.dif] + ' · dès le prochain combat'); }
+  if (b || e.target === $('regP') || e.target.closest('.ferme')) $('regP').classList.remove('on'); };
 $('son').onclick = e => { e.stopPropagation(); SAVE.son = !SAVE.son; sauver(); hud($('lieu').innerHTML); if (SAVE.son) { audio(); pluie(.05); jazz(true); } else { jazz(false); pluie(0); } };
 $('accueil').onclick = e => { if (e.target.id === 'nv' || e.target.id === 'mt' || e.target.id === 'ptBtn') return; if (VERROU && (!CODES.length || e.target.closest && e.target.closest('#cadenas,#persosV,#codeAjout'))) return;
   if (TEST && !(ACTIF === 'avatar' && !SAVE.cree)) { audio(); clic(300); $('accueil').classList.add('off'); return ACTIF === 'avatar' ? entrerPlanque(true) : ACTIF === 'yuki' ? entrerCapsule(true) : ACTIF === 'kenji' ? entrerKenji(true) : ACTIF === 'mateo' ? entrerMateo(true) : PERSO ? entrerAtelier(true) : entrerBar(true); }
@@ -6730,7 +6755,7 @@ function persotest(msg) {
   });
   el.querySelector('[data-labo]').onclick = async () => {
     clic(); el.classList.remove('on'); const acc = $('accueil'), d0 = acc.style.display; acc.style.display = 'none'; window.PT_ON = true;
-    try { decor('mt00_garage|av_garage'); await route({type:'essai', labo:1, nom:'Labo de pilotage', intro:'Route libre. Le bouton LABO, en haut à gauche, règle tout en direct. ABANDONNER pour sortir.', zone:0, veh:rtVehPt(d.veh || 'rouleur')}); } finally { window.PT_ON = false; cacherTexte(); acc.style.display = d0; }
+    try { decor('mt00_garage|av_garage'); await route({type:'essai', labo:1, nom:'Labo de pilotage', intro:'Route libre, en MANUEL. Nouvelle physique : frein à main + volant pour partir en glisse, volant dans le virage pour la tenir, lâcher ou contre-braquer pour sortir. Le bouton LABO règle tout en direct. FIN pour sortir.', zone:0, veh:rtVehPt(d.veh || 'rouleur')}); } finally { window.PT_ON = false; cacherTexte(); acc.style.display = d0; }
     persotest('<b>Labo de pilotage</b><br>Tes réglages sont gardés pour la prochaine fois.');
   };
   el.querySelectorAll('[data-rt]').forEach(b => b.onclick = async () => {
@@ -6787,7 +6812,21 @@ if (!VERROU) {
   sp.hidden = true; $('mt').hidden = true; $('ptBtn').hidden = true; $('jouer').hidden = false; $('testsBtn').hidden = false; $('nv').hidden = true;
   if (TEST) { pA.textContent = 'TESTS · ' + (ACTIF === 'avatar' ? 'l’avatar tout débloqué' : NOMS_PERSO[ACTIF]); $('jouer').textContent = 'CONTINUER LE TEST'; $('vrai').hidden = false; }
   else { $('jouer').innerHTML = SAVE.cree && SAVE.av ? 'CONTINUER<small>avec ' + SAVE.av.nom + ' · niveau ' + niveauAv() + '</small>' : 'JOUER'; pA.textContent = 'Acheron, 2095. Les Fonds.';
-    if (SAVE.cree) { $('nv').hidden = false; $('nv').className = 'lien'; } }
+    // 19/12 · les emplacements de personnages (Flo : pouvoir créer plusieurs persos et tout tester)
+    if (ACTIF === 'avatar' || !localStorage.getItem('px_actif')) { $('jouer').hidden = true;
+      const lire = n => { try { return JSON.parse(localStorage.getItem(slotKey(n)) || 'null'); } catch(e) { return null; } };
+      const nivDe = xp => { let n = 1; for (let i = 0; i < XP_NIV.length; i++) if ((xp || 0) >= XP_NIV[i]) n = i + 1; return n; };
+      const box = document.createElement('div'); box.id = 'slots';
+      box.innerHTML = '<h4>TES PERSONNAGES</h4>' + [1, 2, 3, 4, 5].map(n => { const S = lire(n), ok = S && S.cree && S.av;
+        return `<button class="sl${ok ? '' : ' vide'}${n === SLOT && ok ? ' cur' : ''}" data-sl="${n}">${ok ? S.av.nom + ' · ' + (PROFILS[S.av.profil] || {nom:''}).nom : 'Emplacement libre'}<small>${ok ? 'niveau ' + nivDe(S.xp) + ' · jour ' + (S.jour || 1) + ' · ' + (S.credits || 0) + ' ₵' + (S.diff === 0 ? ' · facile' : S.diff === 2 ? ' · difficile' : '') : 'Créer un nouveau personnage'}</small>${ok ? `<span class="ef" data-ef="${n}">effacer</span>` : ''}</button>`; }).join('');
+      $('jouer').after(box);
+      box.onclick = e => { e.stopPropagation(); const ef = e.target.closest('[data-ef]');
+        if (ef) { clic(300); if (!ef.dataset.sur) { ef.dataset.sur = 1; ef.textContent = 'sûr ?'; return; } try { localStorage.removeItem(slotKey(+ef.dataset.ef)); } catch(er) {} return location.reload(); }
+        const b = e.target.closest('[data-sl]'); if (!b) return; const n = +b.dataset.sl; audio(); clic(300);
+        if (n === SLOT && ACTIF === 'avatar') return entrerJeu({target:{}});
+        try { localStorage.setItem('px_slot', n); localStorage.setItem('px_actif', 'avatar'); sessionStorage.setItem('px_go', '1'); } catch(er) {} location.reload(); };
+    }
+    else if (SAVE.cree) { $('nv').hidden = false; $('nv').className = 'lien'; } }
   if (TESTEUR) { $('testsBtn').hidden = true; $('ptBtn').hidden = true; $('mt').hidden = true; }
   A.onclick = e => { if (e.target.closest && e.target.closest('#jouer')) entrerJeu({target:{}}); };
   $('vrai').onclick = e => { e.stopPropagation(); clic(300); allerA('avatar', false); };

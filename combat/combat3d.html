@@ -71,6 +71,19 @@ button:disabled{opacity:.35}
  #coneBtn{left:calc(max(340px,28vw) + 10px)!important}
 }
 #objl{font:700 12px/1.35 "Bahnschrift","Arial Narrow",sans-serif;letter-spacing:.04em;color:#ffd27a;padding:2px 14px 4px}
+/* 19/12 · téléphone en paysage (Flo : « la carte devient miniature ») : texte et boutons dans une colonne à gauche, la carte prend toute la hauteur */
+@media (orientation:landscape) and (max-height:540px) and (max-width:979px),(orientation:landscape) and (max-height:540px) and (max-aspect-ratio:5/4){
+ body{display:grid;grid-template-columns:min(300px,34vw) 1fr;grid-template-rows:auto auto auto 1fr auto auto;position:relative}
+ #top{grid-column:1;grid-row:1;padding:4px 8px 0}#mt{font-size:10px;letter-spacing:.08em}#hud{grid-column:1;grid-row:2;padding:1px 8px;font-size:10px;letter-spacing:.06em;flex-wrap:wrap}
+ #objl{grid-column:1;grid-row:3;font-size:10px;padding:2px 8px}
+ #msg{grid-column:1;grid-row:4;max-height:none;min-height:0;overflow:auto;font-size:12px;padding:2px 8px}
+ #ubar{grid-column:1;grid-row:5;padding:2px 6px}#abar{grid-column:1;grid-row:6;flex-wrap:wrap;padding:2px 6px 4px;gap:3px}#abar button{flex:1 1 30%;padding:5px 2px;font-size:10px}
+ #ubar button{padding:4px 2px;font-size:10px}
+ #wrap{grid-column:2;grid-row:1/7;border-top:0;border-bottom:0;border-left:1px solid #2a241e}
+ #ban{grid-column:2;grid-row:1/7;font-size:14px}
+ #armeBtn,#coneBtn{left:calc(min(300px,34vw) + 8px)!important;font-size:10px!important;padding:5px 8px!important}
+ #armeBtn{top:6px!important}#coneBtn{top:40px!important}
+}
 </style></head><body>
 <div id="top"><button id="menu" class="sm">≡ CARTES</button><span id="mt"></span><button id="enn" class="sm g">ENNEMIS</button><button id="vue" class="sm">VUE 3D</button></div>
 <div id="hud"><span id="tn"></span><span id="al"></span></div><div id="objl"></div><div id="msg"></div>
@@ -2980,6 +2993,7 @@ const GUN={
  pist:{n:"Pistolet standard",dmg:6,b:2,cone:4.8,r:9,rof:.2,lv:0,tc:0xd0e4ff},psil:{n:"Pistolet silencieux",dmg:6,b:2,cone:4.8,r:8,rof:.2,lv:0,tc:0xb8c8d8,sil:1},
  pl:{n:"Pistolet lourd",dmg:9,b:1,cone:4.4,r:9,rof:.2,lv:1,tc:0xffe0a0},
  poche:{n:"Pistolet de poche",dmg:4,b:2,cone:7.7,r:5,rof:.2,lv:0,tc:0xffd27a},
+ pochesil:{n:"Pistolet de poche silencieux",dmg:4,b:2,cone:7.7,r:5,rof:.2,lv:0,tc:0xb8c8d8,sil:1},
  auto:{n:"Pistolet automatique",dmg:5,b:4,cone:6.2,r:8,rof:.08,lv:0,tc:0xffd27a},
  pompe:{n:"Fusil à pompe",dmg:5,b:6,cone:9,r:5,rof:0,lv:2,pel:1,tc:0xffd27a},
  pompea:{n:"Fusil à pompe artisanal",dmg:4,b:6,cone:10,r:4,rof:0,lv:2,pel:1,tc:0xffd27a},
@@ -3088,13 +3102,15 @@ function menace(d){const g=d.gun?GUN[d.gun]:null,m=MEL[d.mw]||MEL.aucune,off=g?g
 const hitP=(c,d)=>Math.min(.95,(Math.atan(.3/Math.max(d,.5))*180/Math.PI)/c);
 // 19/12 · une vraie couverture : derrière un obstacle bas −15 % pour te toucher, derrière un mur ou une porte −25 % (en plus des dégâts ÷ 2). Prendre de flanc annule tout.
 const COVMAL_L=.15,COVMAL_H=.25;function covMal(tx,tz,f){const c=coverAt(tx,tz,f);return c?(LOW.has(tile(c.x,c.z))?COVMAL_L:COVMAL_H):0}
-const DARKMAL=.2,chance=(u,t)=>{let p=hitP(coneFor(u,t),dst(u,t));{const m=covMal(t.x,t.z,u);if(m)p=Math.max(.05,p-m)}const L=line(u,t);if(L&&L.lean)p=Math.max(.05,p-LEANMAL);if(G.lit&&!u.nv&&!isLit(t))p=Math.max(.05,p-DARKMAL);if(G.m.cold&&!warmAt(u))p=Math.max(.05,p-COLDMAL);if(G.crowd&&G.crowd.size&&crowdBetween(u,t))p=Math.max(.05,p-CROWDMAL);return p};
+/* 19/12 difficulté (choisie dans le jeu, lue ici) : Facile / Normal / Difficile */
+const PXD=(()=>{try{const v=localStorage.getItem("px_diff");return v==null?1:Math.max(0,Math.min(2,+v||0))}catch(e){return 1}})(),DK=[{ehp:.7,edm:.75,eac:-.08,soin:1.5,php:1.3,vr:-1},{ehp:1,edm:1,eac:0,soin:1,php:1,vr:0},{ehp:1.3,edm:1.25,eac:.07,soin:.7,php:1,vr:1}][PXD];
+const DARKMAL=.2,chance=(u,t)=>{let p=hitP(coneFor(u,t),dst(u,t));if(u.perk==="tireur")p=Math.min(.95,p+.15);if(u.fac==="e"&&DK.eac)p=Math.max(.05,Math.min(.95,p+DK.eac));{const m=covMal(t.x,t.z,u);if(m)p=Math.max(.05,p-m)}const L=line(u,t);if(L&&L.lean)p=Math.max(.05,p-LEANMAL);if(G.lit&&!u.nv&&!isLit(t))p=Math.max(.05,p-DARKMAL);if(G.m.cold&&!warmAt(u))p=Math.max(.05,p-COLDMAL);if(G.crowd&&G.crowd.size&&crowdBetween(u,t))p=Math.max(.05,p-CROWDMAL);return p};
 const dmgCalc=(dm,cov,arm)=>Math.max(1,Math.round(dm*(cov?.5:1))-arm);
 const adjacent=(a,b)=>{const[ax,az]=cellOf(a),[bx,bz]=cellOf(b);return Math.abs(ax-bx)<=1&&Math.abs(az-bz)<=1};
 const meleeP=(u,t)=>Math.max(10,Math.min(95,60+5*(u.mel-(t.fac==="p"?t.esq+t.rf:t.def))+MEL[u.mw].mod))/100;
 const meleeDmg=(u,t)=>Math.max(1,MEL[u.mw].dmg+Math.max(0,u.corps-5)-t.arm);
 // ---- création
-function mkUnit(d,x,z,i){const u=Object.assign({fac:"e",md:"human",sh:0},d,{tier:menace(d),x:x+.5,z:z+.5,max:d.hp,shm:d.sh||0,sh:d.sh||0,pmax:d.pm,act:1,al:0,lk:null,stage:0,path:[],tgt:null,burst:0,bt2:0,face:d.fac==="p"?Math.PI:0,dead:0,down:0,off:0,sleep:0,vs:d.fac==="p",guard:0,ally:0,pend:null,id:G.U.length});G.U.push(u);return u}
+function mkUnit(d,x,z,i){if(PXD!==1&&d&&d.hp){const k=(d.fac||"e")==="e"?DK.ehp:DK.php;if(k!==1)d=Object.assign({},d,{hp:Math.max(1,Math.round(d.hp*k))})}const u=Object.assign({fac:"e",md:"human",sh:0},d,{tier:menace(d),x:x+.5,z:z+.5,max:d.hp,shm:d.sh||0,sh:d.sh||0,pmax:d.pm,act:1,al:0,lk:null,stage:0,path:[],tgt:null,burst:0,bt2:0,face:d.fac==="p"?Math.PI:0,dead:0,down:0,off:0,sleep:0,vs:d.fac==="p",guard:0,ally:0,pend:null,id:G.U.length});G.U.push(u);return u}
 function load(m,opt){opt=opt||{};const rows=m.g.split("\n");G={m,W:rows[0].length,H:rows.length,T:rows.map(r=>r.split("")),U:[],P3:[],TN:1,phase:"p",sel:null,over:0,fx:[],rep:0,clock:m.clock||0,trapSeen:new Set(),breaches:[],stormOn:0,hold:0,gap:0,cur:null,Q:[],PV:null,UNDO:null,chp:{},plans:!!opt.plans,grp:opt.grp||null,boxes:[],lastMsg:""};
  for(let z=0;z<G.H;z++)for(let x=0;x<G.W;x++){const c=G.T[z][x];if(/[1-3]/.test(c)){const d=Object.assign({fac:"p",md:"human",k:"p"},TEAM[+c-1]);mkUnit(d,x,z);G.T[z][x]=(m.under&&m.under[x+","+z])||floorNear(x,z)}
   else if(ROSTER[c]){const u=mkUnit(Object.assign({type:c},ROSTER[c],m.facOv&&m.facOv[c]?{fac:m.facOv[c]}:{}),x,z);if(c==="T"&&(m.auto||m.turSleep))u.sleep=1;if(m.post&&m.post.some(([px,pz])=>px===x&&pz===z))u.beh="post";G.T[z][x]=(m.under&&m.under[x+","+z])||floorNear(x,z)}}
@@ -3126,7 +3142,8 @@ function gardeVoit(e,p){return dst(e,p)<1.6||camSees(gardeCam(e),p)}
 function gardeCheck(p){if(!p||p.ally||p.fac!=="p")return;for(const e of G.U){if(!e.ronde||e.al||e.dead||e.down||e.off||e.ally||e.fac!=="e")continue;if(!gardeVoit(e,p))continue;
  e.al=1;e.lk={x:p.x,z:p.z};fl(e,"REPÉRÉ !","#ff4f3a");for(const o of G.U)if(o!==e&&o.fac===e.fac&&!o.dead&&dst(o,e)<8&&!o.al){o.al=1;o.lk=e.lk}
  if(e.alarm&&!G.alarm)raiseAlarm(p,"UN GARDE T'A VU : IL DONNE L'ALARME");G.camV++}}
-function rondeStep(e){const W=e.ronde[e.ri];if(Math.floor(e.x)===W[0]&&Math.floor(e.z)===W[1]){e.ri=(e.ri+1)%e.ronde.length;const N=e.ronde[e.ri];e.dirA=Math.atan2(N[1]+.5-e.z,N[0]+.5-e.x);G.camV++;return}
+function rondeStep(e){if(e.ronde.length===2&&e.ronde[0][0]===e.ronde[1][0]&&e.ronde[0][1]===e.ronde[1][1]){e.dirA=(e.dirA||0)+(e.sens||1)*Math.PI/2;G.camV++;return}
+ const W=e.ronde[e.ri];if(Math.floor(e.x)===W[0]&&Math.floor(e.z)===W[1]){e.ri=(e.ri+1)%e.ronde.length;const N=e.ronde[e.ri];e.dirA=Math.atan2(N[1]+.5-e.z,N[0]+.5-e.x);G.camV++;return}
  const r=reach(e,99),p=pathTo(r,W[0],W[1]);if(!p||!p.length){e.ri=(e.ri+1)%e.ronde.length;return}e.path=p.slice(0,e.pas||3);e.dirA=Math.atan2(W[1]+.5-e.z,W[0]+.5-e.x);G.camV++}
 function camCheck(p){if(!G.cams||!G.cams.length||p.ally)return;
  for(const c of G.cams){if(c.dead||c.off)continue;if(c.hid&&dst(p,c)<=(p.hack?6:3)&&(dst(p,c)<=3||!segBlock(p.x,p.z,c.x,c.z))){c.hid=0;G.camV++;fl(p,p.hack?"YUKI REPÈRE UNE CAMÉRA CACHÉE":"CAMÉRA CACHÉE !","#ffb020")}
@@ -3387,7 +3404,7 @@ function shootOne(u,t){if(GUN[u.gun].sil&&u.fac==="p"&&t.fac==="e"&&!t.al&&!t.tu
  hurt(t,tot,cov,u);
  if(g.pel&&hits>=3&&dst(u,t)<=2.2&&alive(t))shove(u,t)}
 function chip(x,z){const c=tile(x,z);if(!"cotr=".includes(c))return;const k=x+","+z;G.chp[k]=(G.chp[k]===undefined?3:G.chp[k])-1;if(G.chp[k]<=0){setTile(x,z,".");G.fx.push({t:"boom",x:x+.5,z:z+.5,small:1});G.fx.push({t:"float",x:x+.5,z:z+.5,txt:"LE COUVERT CÈDE",col:"#ffb020"})}}
-function hurt(t,dm,cov,src){t.hp-=dm;G.fx.push({t:"hurt",u:t});fl(t,(cov?"◈ ":"")+"−"+dm,cov?"#19e6ff":"#ff5a5a");
+function hurt(t,dm,cov,src){if(t.fac==="p"&&DK.edm!==1&&dm>0)dm=Math.max(1,Math.round(dm*DK.edm));t.hp-=dm;if(t.hp<=0&&t.fac==="p"&&t.perk==="tank"&&!t.increv){t.increv=1;t.hp=10;G.fx.push({t:"banner",txt:t.nm+" EST INCREVABLE : IL SE RELÈVE À 10 PV"});fl(t,"INCREVABLE","#ffd27a")}G.fx.push({t:"hurt",u:t});fl(t,(cov?"◈ ":"")+"−"+dm,cov?"#19e6ff":"#ff5a5a");
  if(t.fac!=="p"&&src){wake(t,src)}
  if(t.hp<=0){if(G.zk&&t.zek&&src&&src.fac==="p")zkBlood();t.hp=0;t.path=[];t.burst=0;t.guard=0;if(t.fac==="p"){t.down=1;fl(t,"À TERRE","#ff4f6a")}else{t.dead=1;if(t.fac==="c"&&src&&src.fac==="p"){G.rep-=2;fl(t,"CIVIL TUÉ · réputation −2","#ff6ad5")}if(t.fac!=="c"&&!t.tur&&!t.ally)try{butin(t)}catch(e){}if(t.boss){G.U.forEach(o=>{if(o.fac===t.fac&&!o.dead&&o.type==="g")o.beh="lache"});G.fx.push({t:"banner",txt:"LE LIEUTENANT TOMBE : SES HOMMES PANIQUENT"})}}G.fx.push({t:"die",u:t})}}
 // ---- 19/12 · BUTIN : chaque ennemi abattu lâche un petit quelque chose (clopes, bijoux, montres, crédits, parfois son arme).
@@ -3412,7 +3429,8 @@ function fallRisk(a,t){const[tx,tz]=cellOf(t),[ax,az]=cellOf(a);const dx=Math.si
 function shove(a,t){const[tx,tz]=cellOf(t),[ax,az]=cellOf(a);const dx=Math.sign(tx-ax),dz=Math.sign(tz-az),bx=tx+dx,bz=tz+dz,bt=tile(bx,bz);if(bt!=="_"&&bt!=="*")return;const melt=bt==="*",msg=melt?"DANS LA COULÉE !":"CHUTE !";
  t.x=bx+.5;t.z=bz+.5;t.path=[];t.hp=0;G.fx.push({t:"fall",u:t,melt});if(t.fac==="p"){t.down=1;t.fell=1;fl(t,msg,"#ff4f6a")}else{t.dead=1;fl(t,msg,"#ffb020")}G.fx.push({t:"die",u:t})}
 function strike(u,t){if(G.zk)zkFire();u.face=Math.atan2(t.x-u.x,t.z-u.z);u.pend={t,at:.22};G.fx.push({t:"lunge",u,tg:t})}
-function resolveStrike(u,t){if(!alive(t))return;G.fx.push({t:"slash",u,tg:t});if(rnd()<meleeP(u,t)){hurt(t,meleeDmg(u,t),false,u);if(alive(t))shove(u,t)}else fl(t,"ESQUIVÉ","#aab4c8");if(t.fac!=="p")wake(t,u)}
+function egorgeable(u,t){return u&&u.perk==="ombre"&&t&&t.fac==="e"&&!t.al&&!t.tur&&!t.boss&&alive(t)}
+function resolveStrike(u,t){if(!alive(t))return;G.fx.push({t:"slash",u,tg:t});if(egorgeable(u,t)){fl(t,"ÉGORGÉ · PAS UN BRUIT","#c9b8ff");hurt(t,t.hp+99,false,u);return}if(rnd()<meleeP(u,t)){hurt(t,meleeDmg(u,t),false,u);if(alive(t))shove(u,t)}else fl(t,"ESQUIVÉ","#aab4c8");if(t.fac!=="p")wake(t,u)}
 // ---- visibilité et brouillard
 let visT=0;
 function updVis(force){for(const e of G.U){if(e.fac==="p")continue;const was=e.vs;e.vs=G.plans||e.ally||e.off||(e.scan>=G.TN)||G.P3.some(p=>alive(p)&&seen(p,e));if(e.vs)e.seenOnce=1}
@@ -3470,7 +3488,7 @@ function enemyStep(e){
  e.stage=9;if(e.ronde&&!e.al&&!e.ally){for(const p of P)if(gardeVoit(e,p)){gardeCheck(p);break}if(!e.al)return} // un garde en ronde ne tire que s'il t'a vu dans son cône
  const adj=P.filter(p=>adjacent(e,p));
  if(adj.length&&MEL[e.mw].dmg>0){strike(e,adj[0]);e.al=1;return}
- if(!e.gun)return;
+ if(!e.gun||(e.jam&&e.jam>=G.TN))return;
  const w=GUN[e.gun],T2=P.filter(p=>dst(e,p)<=w.r&&line(e,p)&&(e.al||e.ally||seen(e,p))).map(p=>{const cv=coverAt(p.x,p.z,e),esp=chance(e,p)*Math.max(1,w.dmg*(cv?.5:1)-(p.arm||0))*w.b;return{p,v:esp*(esp>=p.hp?2.2:1)+1.2*(1-p.hp/p.max)+(p.down?-50:0)}}).sort((a,b)=>b.v-a.v);
  if(T2.length){if(!e.ally)e.al=1;startBurst(e,T2[0].p)}}
 function checkGuards(e){if(e.fac==="p"||e.fac==="c"||e.ally||e.dead)return;for(const p of G.P3){if(!p.guard||!alive(p))continue;const d=dst(p,e);if(d>sight(p,e)||!line(p,e))continue;
@@ -3711,7 +3729,7 @@ class R2D{
  w2s(x,z){return[(x-this.cam.x)*this.cam.s+this.w/2,(z-this.cam.z)*this.cam.s+this.h/2]}
  s2w(sx,sy){return[(sx-this.w/2)/this.cam.s+this.cam.x,(sy-this.h/2)/this.cam.s+this.cam.z]}
  fitS(){return Math.max(9,Math.min(this.w/(G.W+.6),this.h/(G.H+.6)))}
- frameTo(pts){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)}this.cam.ts=Math.max(this.fitS(),Math.min(34,this.w/(x1-x0+5),this.h/(z1-z0+6)));let cx=(x0+x1)/2,cz=(z0+z1)/2;if(TOUCH&&this.cam.ts<28){this.cam.ts=28;const u=pts[0];cx=u.x+(cx-u.x)*.35;cz=u.z+(cz-u.z)*.35}this.focus(cx,cz)}
+ frameTo(pts){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)}this.cam.ts=Math.max(this.fitS(),Math.min(34,this.w/(x1-x0+5),this.h/(z1-z0+6)));let cx=(x0+x1)/2,cz=(z0+z1)/2;if(TOUCH&&this.cam.ts<33){this.cam.ts=33;const u=pts[0];cx=u.x+(cx-u.x)*.35;cz=u.z+(cz-u.z)*.35}this.focus(cx,cz)}
  focus(x,z,now){const s=this.cam.ts||this.cam.s;this.cam.tx=Math.max(Math.min(x,G.W-this.w/2/s),Math.min(this.w/2/s,G.W/2));this.cam.tz=Math.max(Math.min(z,G.H-this.h/2/s+1),Math.min(this.h/2/s-1,G.H/2));if(G.W*s<=this.w)this.cam.tx=G.W/2;if(G.H*s<=this.h)this.cam.tz=G.H/2;if(now){this.cam.x=this.cam.tx;this.cam.z=this.cam.tz}}
  pan(dx,dy){this.cam.x-=dx/this.cam.s;this.cam.z-=dy/this.cam.s;this.cam.x=Math.max(0,Math.min(G.W,this.cam.x));this.cam.z=Math.max(0,Math.min(G.H,this.cam.z));this.cam.tx=this.cam.x;this.cam.tz=this.cam.z}
  zoom(f){this.user=1;this.cam.s=Math.max(this.fitS()*.9,Math.min(70,this.cam.s*f));this.cam.ts=this.cam.s}
@@ -7839,12 +7857,12 @@ class R3D{
  fitDist(){const t=Math.tan(this.CAM.fov*Math.PI/360);return Math.min(70,Math.max((G.W/2+1)/(t*this.CAM.aspect),(G.H/2+1.5)/t*.85))}
  frameTo(pts){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)}const t=Math.tan(this.CAM.fov*Math.PI/360);let d=Math.max(13,Math.min(this.fitDist(),Math.max(((x1-x0)/2+3)/(t*this.CAM.aspect),((z1-z0)/2+3.5)/t))),cx=(x0+x1)/2,cz=(z0+z1)/2;
   // 19/12 · téléphone : jamais plus loin que des cases d'environ 28 px (sinon il faut zoomer à fond pour viser) ; on reste centré près de l'unité
-  if(TOUCH&&this.h){const dm=Math.max(13,this.h/(2*t*28));if(d>dm){d=dm;const u=pts[0];cx=u.x+(cx-u.x)*.35;cz=u.z+(cz-u.z)*.35}}
+  if(TOUCH&&this.h){const dm=Math.max(13,this.h/(2*t*33));if(d>dm){d=dm;const u=pts[0];cx=u.x+(cx-u.x)*.35;cz=u.z+(cz-u.z)*.35}}
   this.distT=d;this.tgtT.set(cx,0,Math.max(0,Math.min(G.H,cz)))}
  pan(dx,dy){const k=this.dist*.0016;this.tgt.x=Math.max(0,Math.min(G.W,this.tgt.x-dx*k));this.tgt.z=Math.max(0,Math.min(G.H,this.tgt.z-dy*k));this.tgtT.copy(this.tgt)}
  zoom(f){this.dist=Math.max(7,Math.min(this.fitDist()*1.1,this.dist/f));this.distT=this.dist}
  proj(x,y,z){const v=new THREE.Vector3(x,y,z).project(this.CAM);return[(v.x+1)/2*this.w,(1-v.y)/2*this.h,v.z]}
- pick(sx,sy){let best=null,bd=1e9;const cp=this.cellPx(),R=Math.max(30,cp*(TOUCH?1.15:.8)),pvU=G.PV&&G.PV.pvU;for(const u of G.U){if(u.dead||(u.fac!=="p"&&u.fac!=="c"&&!u.vs))continue;const v=this.UV.get(u);if(!v)continue;let d=1e9;for(const hy of[.15,.55,.92]){const[px,py,pz]=this.proj(u.x,v.H*hy,u.z);if(pz>1)continue;d=Math.min(d,Math.hypot(px-sx,py-sy))}
+ pick(sx,sy){let best=null,bd=1e9;const cp=this.cellPx(),R=Math.max(30,cp*(TOUCH?1.3:.8)),pvU=G.PV&&G.PV.pvU;for(const u of G.U){if(u.dead||(u.fac!=="p"&&u.fac!=="c"&&!u.vs))continue;const v=this.UV.get(u);if(!v)continue;let d=1e9;for(const hy of[.15,.55,.92]){const[px,py,pz]=this.proj(u.x,v.H*hy,u.z);if(pz>1)continue;d=Math.min(d,Math.hypot(px-sx,py-sy))}
    // les tiens se touchent de près (on tape souvent juste à côté de soi pour bouger) ; les ennemis, avec de la marge
    if(TOUCH&&u.fac==="p")d*=1.6;if(u===pvU)d*=.6;if(d<bd){bd=d;best=u}}
   const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(sx/this.w*2-1,-(sy/this.h)*2+1),this.CAM);const p=new THREE.Vector3();let x=-1,z=-1;if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p)){x=Math.floor(p.x);z=Math.floor(p.z)}
@@ -12140,6 +12158,9 @@ function camTap(c){const sel=G.sel;if(c.dead){say("Caméra détruite.");return 1
  const d=dst(sel,c),g=GUN[sel.gun];if(d>g.r){say("Caméra hors de portée : "+g.r+" cases maximum avec "+g.n+".");return 1}
  if(!lineP(sel,{x:c.x,z:c.z})){say("Pas de ligne de tir vers cette caméra.");return 1}
  const p=Math.round(camChance(sel,c)*100);const nt=G.tirNote||"";G.tirNote="";propose("cam"+c.id,nt+"<b>Tirer sur la caméra</b> : "+p+" % de la détruire. Détruite, elle ne voit plus rien. Le coup de feu peut alerter les gardes proches.",()=>{shootCam(sel,c);act(sel)},{camPv:c});return 1}
+// 19/12 · le Cerveau : « Coupe-circuit », une fois par combat, l'arme d'un ennemi grille (il ne tire plus pendant 2 tours)
+function cerveauAlt(s,u){return s&&s.perk==="cerveau"&&!s.coupe&&u.gun&&!u.tur&&dst(s,u)<=7?"<button class='alt' onclick='griller("+u.id+")'>GRILLER SON ARME (1 FOIS)</button>":""}
+function griller(id){const u=G&&G.U.find(k=>k.id===id),s=G&&G.sel;if(!u||!s||!s.act||s.coupe||G.phase!=="p"||busy())return;G.PV=null;s.coupe=1;u.jam=G.TN+1;fl(u,"ARME GRILLÉE · 2 TOURS","#19e6ff");fl(s,"COUPE-CIRCUIT","#19e6ff");act(s);needR=1;say("<b>"+u.nm+"</b> : son arme crache des étincelles. Il ne pourra plus tirer pendant 2 tours.")}
 function frapperPlutot(id){const u=G&&G.U.find(k=>k.id===id);if(!u||!G.sel)return;G.PV=null;G.frappe=1;try{handle({u,x:Math.floor(u.x),z:Math.floor(u.z)})}finally{G.frappe=0}needR=1}
 function camTirer(id){const c=G&&G.cams.find(k=>k.id===id);if(!c)return;G.PV=null;G.tirCam=1;try{camTap(c)}finally{G.tirCam=0}needR=1}
 function ctForcer(id){const o=G&&G.m.couche&&G.m.couche.obs.find(q=>q.id===id),sel=G.sel;if(!o||!sel)return;const[cx,cz]=ctCell(o);G.PV=null;propose("force:"+o.id,"<b>"+o.nm+"</b> · "+CT_FORCE[o.t],()=>ctEffet(sel,o,"force"),{cellPv:{x:cx,z:cz}})}
@@ -12368,12 +12389,13 @@ function handle(h){const sel=G.sel,u=h.u,x=h.x,z=h.z;G.tapXZ={x,z};G.hkOpen=null
  if(u&&u.fac!=="p"){if(u.ally){say("Cette tourelle est de ton côté.");return}if(u.off||u.sleep){say(u.off?"Tourelle éteinte.":"Tourelle en veille : elle peut se réveiller.");return}
   if(!sel.act){say(sel.nm+" a déjà agi ce tour.");return}
   // 19/12 · collé à l'ennemi : on tire à bout portant si l'arme le permet (presque sûr), le coup au corps à corps devient le choix « plutôt »
-  if(adjacent(sel,u)&&MEL[sel.mw].dmg>0&&!G.frappe&&sel.gun&&GUN[sel.gun]&&line(sel,u)&&dst(sel,u)<=GUN[sel.gun].r){const g=GUN[sel.gun],cv=coverAt(u.x,u.z,sel),pp=Math.round(chance(sel,u)*100),dm=dmgCalc(g.dmg,!!cv,u.arm),pm=Math.round(meleeP(sel,u)*100);
+  if(adjacent(sel,u)&&MEL[sel.mw].dmg>0&&!G.frappe&&!egorgeable(sel,u)&&sel.gun&&GUN[sel.gun]&&line(sel,u)&&dst(sel,u)<=GUN[sel.gun].r){const g=GUN[sel.gun],cv=coverAt(u.x,u.z,sel),pp=Math.round(chance(sel,u)*100),dm=dmgCalc(g.dmg,!!cv,u.arm),pm=Math.round(meleeP(sel,u)*100);
    return propose("u"+u.id,"<b>"+g.n+" à bout portant</b> sur "+u.nm+" <span style='color:#ff9a3c'>"+stars(u.tier||1)+"</span> : "+(g.pel?g.b+" plombs":g.b+" balle"+(g.b>1?"s":""))+" à "+pp+" %, "+dm+" dégâts chacune"+(cv?" (il est à couvert : dégâts ÷ 2)":"")+".",()=>{startBurst(sel,u);act(sel)},{pvU:u,alt:"<button class='alt' onclick='frapperPlutot("+u.id+")'>FRAPPER PLUTÔT · "+pm+" %</button>"})}
+  if(adjacent(sel,u)&&MEL[sel.mw].dmg>0&&egorgeable(sel,u))return propose("u"+u.id+"e","<b>Égorger</b> "+u.nm+" : il ne t'a pas vu. Hors de combat d'un coup, sans un bruit.",()=>{strike(sel,u);act(sel)},{pvU:u});
   if(adjacent(sel,u)&&MEL[sel.mw].dmg>0){const p=Math.round(meleeP(sel,u)*100),dm=meleeDmg(sel,u);return propose("u"+u.id+(G.frappe?"m":""),"<b>"+MEL[sel.mw].n+"</b> sur "+u.nm+" <span style='color:#ff9a3c'>"+stars(u.tier||1)+"</span> : "+p+" % de toucher, "+dm+" dégâts. Les boucliers n'arrêtent pas les lames."+(fallRisk(sel,u)?" <b style='color:#ffb020'>⚠ "+(fallRisk(sel,u)==="*"?"Dos à la coulée : s'il est touché, il y BASCULE.":"Dos au vide : s'il est touché, il TOMBE.")+"</b>":""),()=>{strike(sel,u);alertShot(sel);act(sel)},{pvU:u})}
   const d=dst(sel,u),g=GUN[sel.gun];const LN=line(sel,u);if(!LN){const bc=blockCell(sel,u);BLK={a:{x:sel.x,z:sel.z},b:{x:u.x,z:u.z},c:bc,t:2.2};needR=1;say("Pas de ligne de tir : "+(bc?"un mur bloque (en rouge).":"rien ne passe.")+" Astuce : dos à l'angle d'un mur, on peut se pencher pour tirer (−15 %).");return}if(d>g.r){say("Hors de portée : "+g.r+" cases maximum avec "+g.n+".");return}
   const cv=coverAt(u.x,u.z,sel),p=Math.round(chance(sel,u)*100),dm=dmgCalc(g.dmg,!!cv,u.arm);
-  return propose("u"+u.id,"<b>"+g.n+"</b> sur "+u.nm+" <span style='color:#ff9a3c'>"+stars(u.tier||1)+"</span> : "+(g.pel?g.b+" plombs":g.b+" balle"+(g.b>1?"s":""))+" à "+p+" %"+(LN.lean?" <span style='color:#9fe0ff'>(tir penché depuis l'angle : −15 %)</span>":"")+(G.lit&&!sel.nv&&!isLit(u)?" <span style='color:#c08aff'>(cible dans l'ombre : −20 %)</span>":"")+(G.m.cold&&!warmAt(sel)?" <span style='color:#A6E3F0'>(froid : −10 %)</span>":"")+(G.crowd&&G.crowd.size&&crowdBetween(sel,u)?" <span style='color:#EC398E'>(à travers la foule : −20 %)</span>":"")+(G.cmp&&!sel.fly&&epNoGrav(Math.floor(sel.x),Math.floor(sel.z))?" <span style='color:#7ab8ff'>(apesanteur : la rafale te fera reculer d'une case)</span>":"")+(G.cmp&&!u.tur&&!u.fly&&epNoGrav(Math.floor(u.x),Math.floor(u.z))?" <span style='color:#7ab8ff'>(cible en apesanteur : touchée, elle sera repoussée)</span>":"")+" · "+dm+" dégât"+(dm>1?"s":"")+" par "+(g.pel?"plomb":"balle")+(cv?" <span style='color:#9fe0ff'>(à couvert : −"+Math.round(covMal(u.x,u.z,sel)*100)+" % pour toucher, dégâts ÷ 2 · de flanc, plus rien)</span>":"")+(u.sh?" · bouclier "+u.sh+(g.pel?" (arrête toute la décharge)":""):"")+(g.pel&&dst(sel,u)<=2.2&&fallRisk(sel,u)?" <b style='color:#ffb020'>⚠ "+(fallRisk(sel,u)==="*"?"Dos à la coulée : 3 plombs ou plus et il y BASCULE.":"Dos au vide : 3 plombs ou plus et il TOMBE.")+"</b>":""),()=>{startBurst(sel,u);act(sel)},{pvU:u})}
+  return propose("u"+u.id,"<b>"+g.n+"</b> sur "+u.nm+" <span style='color:#ff9a3c'>"+stars(u.tier||1)+"</span> : "+(g.pel?g.b+" plombs":g.b+" balle"+(g.b>1?"s":""))+" à "+p+" %"+(LN.lean?" <span style='color:#9fe0ff'>(tir penché depuis l'angle : −15 %)</span>":"")+(G.lit&&!sel.nv&&!isLit(u)?" <span style='color:#c08aff'>(cible dans l'ombre : −20 %)</span>":"")+(G.m.cold&&!warmAt(sel)?" <span style='color:#A6E3F0'>(froid : −10 %)</span>":"")+(G.crowd&&G.crowd.size&&crowdBetween(sel,u)?" <span style='color:#EC398E'>(à travers la foule : −20 %)</span>":"")+(G.cmp&&!sel.fly&&epNoGrav(Math.floor(sel.x),Math.floor(sel.z))?" <span style='color:#7ab8ff'>(apesanteur : la rafale te fera reculer d'une case)</span>":"")+(G.cmp&&!u.tur&&!u.fly&&epNoGrav(Math.floor(u.x),Math.floor(u.z))?" <span style='color:#7ab8ff'>(cible en apesanteur : touchée, elle sera repoussée)</span>":"")+" · "+dm+" dégât"+(dm>1?"s":"")+" par "+(g.pel?"plomb":"balle")+(cv?" <span style='color:#9fe0ff'>(à couvert : −"+Math.round(covMal(u.x,u.z,sel)*100)+" % pour toucher, dégâts ÷ 2 · de flanc, plus rien)</span>":"")+(u.sh?" · bouclier "+u.sh+(g.pel?" (arrête toute la décharge)":""):"")+(g.pel&&dst(sel,u)<=2.2&&fallRisk(sel,u)?" <b style='color:#ffb020'>⚠ "+(fallRisk(sel,u)==="*"?"Dos à la coulée : 3 plombs ou plus et il y BASCULE.":"Dos au vide : 3 plombs ou plus et il TOMBE.")+"</b>":""),()=>{startBurst(sel,u);act(sel)},{pvU:u,alt:cerveauAlt(sel,u)})}
  // déplacement
  if(!RC){say(sel.pm>0?"Patiente…":sel.nm+" n'a plus de mouvement ce tour.");return}
  const k=z*G.W+x;if(RC.D[k]!==undefined&&!occ(x,z,sel)&&!(x===RC.sx&&z===RC.sz)){const path=pathTo(RC,x,z);if(!path||!path.length)return;
@@ -12924,6 +12946,9 @@ const OPT=Object.fromEntries((location.hash.split("&").slice(1)).map(k=>k.split(
  if(OPT.conduit&&S.place1b)S.place["1"]=S.place1b;
  if(OPT.arm)S.marek=Object.assign({},S.marek,{arm:+OPT.arm});
  const parentMsg=d=>{try{parent.postMessage(Object.assign({type:"combat-fin",id},d),"*")}catch(e){}};
+ // 19/12 · les petits boulots de l'avatar se jouent en discrétion : les ennemis ne savent pas que tu arrives.
+ // Chacun surveille dans un cône (on peut les contourner, l'Ombre peut les égorger) ; un coup de feu ou un garde qui te voit, et tout le monde est prévenu.
+ S.furtif=S.perso==="avatar"&&/^av_/.test(id)&&!["av_livreur","av_epave"].includes(id);if(S.furtif)S.alerte=0;
  // Marek : valeurs du dossier
  if(S.perso==='yuki')TEAM[0]=Object.assign({},TEAM[1]);
  // l'avatar du joueur : ses stats arrivent dans l'adresse (&av=…), quel que soit le scénario
@@ -12997,6 +13022,13 @@ const OPT=Object.fromEntries((location.hash.split("&").slice(1)).map(k=>k.split(
   if(!best)return cs(c);const pth=pathTo(r,best.x,best.z);if(!pth)return cs(c);const n=Math.max(1,Math.floor(c.pmax||c.pm||6));c.path=pth.slice(0,n);if(pth.length<=n)c.leave=1};
  const nt2=newTurn;newTurn=function(){if(G&&G.m.id===id)for(const u of G.U)if(u.leave&&!u.dead&&!u.off){u.off=1;u.path=[];u.x=u.z=-50}nt2()};
  // ennemis prévenus dès le début quand l'histoire le veut (ils tirent à vue)
+ const stF=start;start=function(i){stF(i);if(!G||G.m.id!==id)return;
+  if(S.furtif){const p0=G.P3[0];for(const e of G.U){if(e.fac!=="e"||e.tur||e.ronde||!alive(e))continue;const x=Math.floor(e.x),z=Math.floor(e.z);let R=[[x,z],[x,z]];
+    if(e.patrol){const r=reach(e,4);let b=null,bd=0;for(const k in r.D){const a=k%G.W,c=Math.floor(k/G.W),d=Math.hypot(a-x,c-z);if(d>bd&&d<=4.5&&!occ(a,c,e)){bd=d;b=[a,c]}}if(b)R=[[x,z],b]}
+    e.ronde=R;e.ri=1;e.pas=2;e.fov=100+10*DK.vr;e.vr=7+DK.vr;e.patrol=0;e.sens=rnd()<.5?-1:1;e.dirA=p0?Math.atan2(p0.z-e.z,p0.x-e.x)+(rnd()-.5)*1.2:0}
+   G.camV++;setTimeout(()=>{try{G.fx.push({t:"banner",txt:"ILS NE T'ONT PAS VU : RESTE HORS DE LEURS CÔNES, OU FRAPPE LE PREMIER"})}catch(e){}},900)}
+  // le Beau parleur : le plus faible des ennemis se laisse convaincre et s'en va
+  const pP=G.P3[0];if(pP&&pP.perk==="parleur"&&S.perso==="avatar"){const C=G.U.filter(u=>u.fac==="e"&&!u.tur&&!u.boss&&alive(u)).sort((a,b)=>a.hp-b.hp);if(C.length>=2){const u=C[0];u.dead=1;u.hp=0;u.x=u.z=-50;u.path=[];setTimeout(()=>{try{G.fx.push({t:"banner",txt:"BARATIN : "+u.nm.toUpperCase()+" N'A PAS ENVIE DE MOURIR POUR ÇA. IL S'EN VA."});ui()}catch(e){}},1600)}}};
  const st2=start;start=function(i){st2(i);if(G.m.id!==id)return;if(TOUCH)setTimeout(()=>{try{if(G&&G.sel&&!busy()&&G.phase==="p")frameSel(G.sel)}catch(e){}},1700);if(S.exitStart){const[sx,sz]=S.place["1"];G.T[sz][sx]="E";if(typeof V!=="undefined"&&V&&V.exitM)V.exitM(sx,sz)}if(S.alerte)for(const u of G.U)if(u.fac==="e")u.al=1};
  // une escorte ne bloque jamais : si Marek est coincé contre elle, ils échangent leurs places
  setInterval(()=>{if(!G||G.over||G.m.id!==id||!G.vip||G.vip.dead||busy())return;const p=G.P3[0];if(!p||!alive(p))return;
@@ -13006,7 +13038,7 @@ const OPT=Object.fromEntries((location.hash.split("&").slice(1)).map(k=>k.split(
   for(let z=0;z<G.H;z++)for(let x=0;x<G.W;x++){if(G.T[z][x]!=="E")continue;const[sx,sy]=this.w2s(x,z);g.globalAlpha=.55+.35*Math.sin(t*4);g.strokeStyle="#ffd23c";g.lineWidth=3;g.strokeRect(sx+2,sy+2,s-4,s-4);g.fillStyle="rgba(255,210,60,.18)";g.fillRect(sx,sy,s,s);g.globalAlpha=1;n++;cx+=sx+s/2;cy+=sy}if(n){cx/=n;cy/=n;g.font="bold "+Math.max(10,Math.round(s*.34))+"px sans-serif";g.textAlign="center";g.fillStyle="#000c";const w=g.measureText("SORTIE").width+12;g.fillRect(cx-w/2,cy-s*.42-6,w,s*.42+2);g.fillStyle="#ffd23c";g.fillText("SORTIE",cx,cy-8)}}}
  // soins achetés à la boutique : chaque type a son effet ; consommés seulement si le combat est gagné
  // 19/12 · en combat : seulement les kits de soin (la nourriture se mange hors combat, depuis la fiche). Soins illimités, mais se soigner prend l'action du tour.
- const KV={soins:["Kit de premiers soins",10],medkit:["Medkit de rue",20],medpro:["Medkit pro",35]};
+ const KV={sandwich:["Sandwich",6],cantine:["Repas de cantine",10],soins:["Kit de premiers soins",10],medkit:["Medkit de rue",20],medpro:["Medkit pro",35]};for(const k in KV)KV[k][1]=Math.round(KV[k][1]*DK.soin);
  const K0={};String(OPT.kits||"").split(",").forEach(p=>{const[k,n]=p.split(":");if(KV[k]&&+n>0)K0[k]=+n});
  if(Object.keys(K0).length){const b=document.createElement("button"),pn=document.createElement("div");
   b.style.cssText="position:fixed;right:8px;top:118px;z-index:60;padding:8px 12px;background:#14100c;border:1px solid #e0a24a;color:#e0a24a;font:700 12px system-ui;letter-spacing:.1em";

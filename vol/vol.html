@@ -643,7 +643,7 @@ function dodgeCivil(dt){if(P.dead>0||TST.noair||TST.nododge||(AU.on&&!TST.pushau
    if(vn<0){const e=.3,cl=-vn,pn=-(P.vx*bx+P.vy*by);P.vx-=(1+e)*vn*bx;P.vy-=(1+e)*vn*by;const tx=-by,ty=bx,vt=rvx*tx+rvy*ty;P.vx-=vt*tx*.1;P.vy-=vt*ty*.1;
     if(cl>3)for(let q=0;q<5;q++)part({k:'sp',x:P.x-bx*PH.rad,y:P.y-by*PH.rad,z:P.z,vx:bx*(6+Math.random()*10)+(Math.random()-.5)*16,vy:by*(6+Math.random()*10)+(Math.random()-.5)*16,t:0,m:.35+Math.random()*.3});
     if(cl>2.5)sfx('crash',cl*1.3);else sfx('scrape');shk=Math.min(2.4,shk+cl*.06);DG.hit=(DG.hit||0)+1;
-    if(cl>6&&pn>5&&P.thr>.15&&P.inv<=0&&!TST.god){const d=Math.min(22,(cl-5)*1.05+2);P.hp=Math.max(0,P.hp-d);P.dsrc='civ';P.inv=.28;flash(clamp(d/30,.12,.5));shk=Math.min(2.8,shk+.5);if(P.hp<=0)die();}}
+    if(cl>6&&pn>5&&P.thr>.15&&P.inv<=0&&!TST.god){const d=Math.min(22,(cl-5)*1.05+2);P.hp=Math.max(0,P.hp-d*DKV);P.dsrc='civ';P.inv=.28;flash(clamp(d/30,.12,.5));shk=Math.min(2.8,shk+.5);if(P.hp<=0)die();}}
    DG.t=.35;DG.n++;}}}
 const DG={t:0,n:0};
 function airItems(){AIRL=AIRN;AIRN=0;if(TST.noair)return;lightSprites();const f=Math.min(.84,FZ(30)),hw=W/2/(S*f)+24,hh=H/2/(S*f)+24,x0=cam.x-hw,x1=cam.x+hw,y0=cam.y-hh,y1=cam.y+hh;
@@ -876,7 +876,7 @@ function collide(){if(P.dead)return;let cs=colsNear(P.x,P.y);if(GM.size){const g
     if(-vn>3)for(let q=0;q<4;q++)part({k:'sp',x:px-o[0]*PH.rad,y:py-o[1]*PH.rad,z:P.z,vx:o[0]*(6+Math.random()*10)+(Math.random()-.5)*14,vy:o[1]*(6+Math.random()*10)+(Math.random()-.5)*14,t:0,m:.35+Math.random()*.3});}}}
  if(hitMax>3)mdCargo((hitMax-2)*2.6);
  if(hitMax>0){if(hitMax>2.5)sfx('crash',hitMax);else sfx('scrape');shk=Math.min(2.4,shk+hitMax*.06);
-  if(hitMax>7&&P.inv<=0&&!TST.god){const d=(hitMax-6)*1.15+2;P.hp=Math.max(0,P.hp-d);P.dsrc='bld';P.inv=.28;flash(clamp(d/30,.12,.5));shk=Math.min(2.8,shk+.5);if(P.hp<=0)die();}}}
+  if(hitMax>7&&P.inv<=0&&!TST.god){const d=(hitMax-6)*1.15+2;P.hp=Math.max(0,P.hp-d*DKV);P.dsrc='bld';P.inv=.28;flash(clamp(d/30,.12,.5));shk=Math.min(2.8,shk+.5);if(P.hp<=0)die();}}}
 function die(){if(P.dead)return;mdDie();P.dead=2.2;sfx('boom');flash(.9);shk=3;showMsg('<b>La Veuve est touch&eacute;e&hellip;</b><br>Mateo repart de la derni&egrave;re balise');
  for(let i=0;i<34;i++){const a=Math.random()*6.283,s=4+Math.random()*26;part({k:'fire',x:P.x,y:P.y,z:P.z,vx:Math.cos(a)*s+P.vx*.3,vy:Math.sin(a)*s+P.vy*.3,t:0,m:.5+Math.random()*.8,r:2+Math.random()*4});}
  for(let i=0;i<22;i++){const a=Math.random()*6.283,s=2+Math.random()*10;part({k:'smoke',x:P.x,y:P.y,z:P.z,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,m:1.4+Math.random()*1.4,r:3+Math.random()*5});}
@@ -978,7 +978,7 @@ function ccMove(g,dt,tx,ty,spd,avoid){let a=Math.atan2(ty-g.y,tx-g.x);
  const vt=spd*(Math.abs(da)>.9?.55:1);g.sp+=clamp(vt-g.sp,-16*dt,10*dt);
  g.vx=Math.cos(g.h)*g.sp;g.vy=Math.sin(g.h)*g.sp;g.x+=g.vx*dt;g.y+=g.vy*dt;}
 function ccAimTo(g,a,rate,dt){g.aim=wrapA(g.aim+clamp(wrapA(a-g.aim),-rate*dt,rate*dt));}
-function ccDmg(d,x,y){if(P.dead>0||TST.god||P.inv>0)return;mdCargo(d*.8);P.hp=Math.max(0,P.hp-d);P.dsrc='cc';P.inv=.2;flash(clamp(d/30,.08,.3));shk=Math.min(2.4,shk+.22);sfx('scrape');if(P.hp<=0)die();}
+function ccDmg(d,x,y){if(P.dead>0||TST.god||P.inv>0)return;mdCargo(d*.8);P.hp=Math.max(0,P.hp-d*DKV);P.dsrc='cc';P.inv=.2;flash(clamp(d/30,.08,.3));shk=Math.min(2.4,shk+.22);sfx('scrape');if(P.hp<=0)die();}
 function ccShoot(g,gk,dt){g.cd-=dt;if(g.cd>0)return;g.cd=gk.fire.rate*(.85+Math.random()*.3);
  const dx=P.x-g.x,dy=P.y-g.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx)+(Math.random()-.5)*.1,hit=Math.random()<clamp(.72-P.sp/80,.22,.7)*(1-.5*CC.cov);
  const L=hit?d:Math.min(gk.fire.rng,d+8);GBL.push({x1:g.x+Math.cos(a)*(g.r+1),y1:g.y+Math.sin(a)*(g.r+1),x2:g.x+Math.cos(a)*L,y2:g.y+Math.sin(a)*L,z:g.z,t:0,m:.11,hit});
@@ -1152,7 +1152,7 @@ function mdGen(){const I0=Math.round(P.x/PITCH-.5),J0=Math.round(P.y/PITCH-.5),o
  return out;}
 function mdFragTxt(f){return f<.7?'solide':f<1?'normal':'fragile';}
 function mdTime(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
-function mdStart(c){if(c.mode==='course')return coStart(c);if(c.mode==='traque'||c.mode==='fuite')return poStart(c);if(MD.on)mdAbort(true);
+function mdStart(c){if(c&&!c._dk&&c.delai){c.delai=Math.round(c.delai*DKT);c._dk=1;}if(c.mode==='course')return coStart(c);if(c.mode==='traque'||c.mode==='fuite')return poStart(c);if(MD.on)mdAbort(true);
  if(c.pickup&&c.pickup.x===undefined)c.pickup=mdPt(c.pickup.i,c.pickup.j,c.pickup.l);if(c.drop&&c.drop.x===undefined)c.drop=mdPt(c.drop.i,c.drop.j,c.drop.l);
  MD.on=true;MD.mode='livraison';MD.st='pickup';MD.c=c;MD.tgt=c.pickup;MD.t=0;MD.ld=0;MD.cargo=100;MD.rep0=CC.n;MD.lv0=CC.lv;MD.res=null;MD.hint=0;
  CC.lv=c.surv;CC.on=true;ccClear();AU.path=null;
@@ -1172,6 +1172,8 @@ function mdEnd(ok,reason){if(!MD.on||MD.st==='result')return;const c=MD.c,late=M
  MD.res={mode:'livraison',ok,reason:ok?'livre':reason,tier:c.nm,colis:c.col,gain,lignes:L,duree:Math.round(MD.t),delai:c.delai,colisEtat:Math.round(MD.cargo),reperages:nrep,coque:Math.round(P.hp),cash:MD.cash};
  window.VOL_RESULT=MD.res;mdPost({type:'vol-fin',mode:'livraison',ok,gains:{credits:gain},evenements:[ok?'livraison':'echec:'+reason],trajet:{distanceM:c.dist,duree:Math.round(MD.t)},reperages:nrep,colis:Math.round(MD.cargo)});
  MD.st='result';MD.on=false;MD.tgt=null;CC.lv=MD.lv0;AU.path=null;sfx(ok?'done':'lost');mdResShow(MD.res);}
+/* 19/12 difficulté : Facile = la Veuve encaisse mieux et les délais sont plus larges ; Difficile = l'inverse */
+const PXD=(()=>{try{const v=localStorage.getItem('px_diff');return v==null?1:Math.max(0,Math.min(2,+v||0))}catch(e){return 1}})(),DKV=[.6,1,1.4][PXD],DKT=[1.25,1,.85][PXD];
 function mdPost(o){try{if(window.parent&&window.parent!==window)window.parent.postMessage(o,'*');}catch(_){}}
 window.addEventListener('load',()=>setTimeout(()=>mdPost({type:'vol-pret',version:'v1h',modes:['livraison','traque','fuite','course']}),400));
 /* 14/12 : branche au jeu (Kit Envol de l'avatar) : le hub donne le mode et le niveau, le module tire le contrat lui-meme */

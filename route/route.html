@@ -821,7 +821,81 @@ function gearbox(dt){
  P.rpm+=(xt-P.rpm)*Math.min(1,dt*(xt>P.rpm?9:5));
 }
 const sMaxOf=vf=>0.62/(1+Math.pow(Math.abs(vf)/16,2));
+/* ===== 19/12 · ÉTAPE A : LA VRAIE PHYSIQUE DE DRIFT (dans le Labo, en conduite manuelle) =====
+   Deux essieux, des pneus qui saturent, le transfert de masse, la propulsion qui fait décrocher l'arrière.
+   Rien n'est dessiné en plus : si la voiture glisse, c'est que ses pneus arrière ont lâché. */
+var PHYS_ON=false,PH_TEST=0;const PHY={ad:1,bal:0,masse:1,aide:1,dl:.45,dk:14,hk:3.2};
+const pac=(a,B)=>Math.sin(1.3*Math.atan(B*a));
+const ay0=c=>(c.ayS||0)/Math.max(4,Math.hypot(c.vx,c.vy)); // courbe d'un pneu : l'adhérence monte vite, plafonne, puis redescend doucement (la glisse dure au lieu de lâcher d'un coup)
+function stepPhys(c,dt){
+ const cs=Math.cos(c.h),sn=Math.sin(c.h),rx=-sn,ry=cs;
+ const vf=c.vx*cs+c.vy*sn,vl=c.vx*rx+c.vy*ry;
+ const nn=PH_TEST?{i:c.ni,d:0}:nearest(c.x,c.y,c.ni,40);c.ni=nn.i;c.nd=nn.d;const off=!PH_TEST&&nn.d>rwI(nn.i)+0.8;
+ const L=Math.max(2.4,(c.len||4.6)*.56),a=L*.48,b=L*.52,I=a*b*.8;
+ const mu=c.G*M.grip*PHY.ad*(off?.8:1)*(c.oil>0?.25:1)*(c.spin>0?.6:1);
+ const beta=Math.atan2(vl,Math.max(1,Math.abs(vf)));
+ // direction : progressive, plus douce à haute vitesse, avec de la marge pour contre-braquer quand ça glisse
+ const dmax=.6/(1+Math.pow(Math.abs(vf)/24,2))+.42*Math.min(1,Math.abs(beta)/.45);
+ c.del=(c.del||0)+clamp(c.steer*dmax-(c.del||0),-3.4*dt,3.4*dt);const del=c.del;
+ // moteur et freins : la même boîte de vitesses que le reste du jeu
+ const th=c.thr;let aDrive=0,aBrake=0,aRev=0;
+ if(th>=0)aDrive=(c.isP||c.eng)?engAcc(c,th):th*c.acc*Math.max(0,1-vf/c.vmax);
+ else if(vf>.6)aBrake=-th*(6+9*Math.abs(th));else aRev=th*4*(vf>-7?1:0);
+ const drag=(vf*DRG1+Math.sign(vf)*DRG2*vf*vf)*M.drag+Math.sign(vf)*Math.min(.2,Math.abs(vf));
+ // transfert de masse, lissé : la caisse met un instant à plonger au freinage ou à s'asseoir à l'accélération
+ c.axS=(c.axS||0)+((aDrive-aBrake)-(c.axS||0))*Math.min(1,dt*6);
+ const wT=clamp(c.axS*.55*PHY.masse/(L*9.8),-.24,.24),bal=.04*PHY.bal;
+ // l'avant décroche juste avant l'arrière quand on ne fait rien de spécial (la voiture reste saine) ;
+ // c'est le pilote qui fait partir l'arrière : frein à main, coup de frein en entrée (le poids passe devant), gaz en sortie, coup de volant
+ const Df=mu*.92*(b/L-wT+bal),Dr0=mu*(a/L+wT-bal)*(c.hb?.26:1);
+ // propulsion : l'arrière ne pousse pas plus que son adhérence, et ce qu'il pousse, il le perd sur le côté
+ const aTr=Math.min(aDrive,Dr0*1.5),patine=aDrive>Dr0*1.45;
+ // une fois l'arrière parti, les roues qui patinent l'empêchent de raccrocher tant qu'on reste sur les gaz : c'est ce qui fait durer la glisse
+ const arS=Math.abs(Math.atan2(vl-b*(c.w||0),Math.max(Math.abs(vf),1.5)));const thD=c.isP?Math.max(th,(c.thI||0)*.9):th;const lache=thD>.3&&vf>6&&(arS>.13||(c.rl>.2&&arS>.06&&Math.sign(beta)===c.rsg)||(Math.abs(c.steer)>.8&&vf>15&&arS>.055)||(c.hb&&Math.abs(c.steer)>.25&&arS>.06));
+ c.rl=(c.rl||0)+((lache?1:0)-(c.rl||0))*Math.min(1,dt*(lache?5:2.4));if(c.rl>.5&&Math.abs(beta)>.1)c.rsg=Math.sign(beta);
+ const Dr=Dr0*Math.sqrt(Math.max(.2,1-.6*Math.pow(aTr/Math.max(.1,Dr0*1.5),2)))*(1-PHY.dl*c.rl);
+ // les pneus : angle entre là où ils pointent et là où ils vont
+ const sv=Math.max(Math.abs(vf),1.5),w0=c.w||0;
+ const af=Math.atan2(vl+a*w0,sv)-del*(vf<-.5?-1:1),ar=Math.atan2(vl-b*w0,sv);
+ const Ff=-Df*pac(af,7),Fr=-Dr*pac(ar,9.5);
+ let ax=aTr-aBrake+aRev-drag-(c.hb?Math.sign(vf)*4:0)-Ff*Math.sin(del)*.5,ay=Ff*Math.cos(del)+Fr;
+ // arcade : en glisse sur les gaz, on garde une bonne partie de son élan (sinon la glisse freine trop et meurt)
+ if(c.rl>0&&vf>0){const sb=Math.abs(Math.sin(beta));ax+=c.rl*Math.abs(Fr)*sb*.5+c.rl*Math.abs(vl)*sb*.35;}
+ if(off)ax-=vf*.55;
+ // l'aide arcade : si on lâche le volant, la caisse se réaligne doucement sur sa trajectoire ; si on contre-braque, elle aide un peu ; si on braque dans la glisse, elle laisse faire
+ let Ma=0;const dr=c.rl*clamp((thD-.2)/.3,0,1);c.dr=dr;
+ if(PHY.aide&&Math.abs(vf)>3){const st=c.steer||0,dans=st*beta<0?Math.abs(st):0,contre=st*beta>0?Math.abs(st):0,wv=Math.abs(vf)>4?(ay0(c)||0):0;
+  const Mg=5*beta*(1-.8*dans)*(1-.35*contre)-(.9+.9*clamp((Math.abs(vf)-18)/14,0,1)*(1-c.rl))*(w0-wv);
+  // 19/12 étape A : en glisse sur les gaz, l'aide ne redresse plus la voiture, elle TIENT l'angle demandé par le pilote :
+  // volant dans le virage = plus d'angle (jusqu'à ~38°), volant lâché = la glisse s'éteint doucement, contre-braquer = on sort vite
+  const bd=clamp(.12+.56*dans-.4*contre,.03,.68),rs=c.rsg||Math.sign(beta)||1,Md=PHY.dk*(bd-beta*rs)*(-rs)-2.8*(w0-wv);
+  Ma=PHY.aide*(Mg*(1-dr)+Md*dr);
+  // coup de frein à main volant tourné : l'arrière part franchement, même vite (le « coup de patte » arcade)
+  if(c.hb&&vf>8&&Math.abs(st)>.2)Ma+=PHY.hk*st*clamp(vf/20,.6,1.6);}
+ c.w=w0+((a*Ff*Math.cos(del)-b*Fr)/I+Ma)*dt;
+ // à très basse vitesse, on revient à la géométrie simple (pas de tremblement à l'arrêt)
+ const kin=clamp((4-Math.abs(vf))/3,0,1);if(kin>0){const wk=vf*Math.tan(del)/L;c.w+=(wk-c.w)*kin*Math.min(1,dt*12);ay+=(-vl*8-ay)*kin;}
+ // l'aide arcade : au-delà d'environ 45° de glisse, la rotation est freinée (pas de tête-à-queue, sauf grosse faute)
+ if(PHY.aide&&Math.abs(beta)>.62+.16*dr&&Math.sign(c.w)!==Math.sign(vl)){const k=Math.min(1,(Math.abs(beta)-.62-.16*dr)/.4);c.w-=c.w*k*PHY.aide*Math.min(1,dt*7);}
+ c.vx+=(ax*cs+ay*rx)*dt;c.vy+=(ax*sn+ay*ry)*dt;
+ if(th===0&&Math.abs(vf)<.25&&Math.abs(vl)<.25){c.vx*=.9;c.vy*=.9;}
+ c.h+=c.w*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;
+ c.vf=vf;c.vl=vl;c.off=off;c.beta=beta;c.ayS=(c.ayS||0)+(ay-(c.ayS||0))*Math.min(1,dt*8);c.dfA=0;
+ if(c.isP)c.aFs=(c.aFs||0)+(ax-(c.aFs||0))*Math.min(1,dt*6);
+ // fumée et traces : à la mesure du vrai glissement des roues arrière
+ const gl=Math.max(0,Math.abs(ar)-.1)*5+(patine&&vf<28?1.2:0)+(c.hb&&Math.abs(vf)>6?1:0);c.sliding=gl>.5;
+ if(gl>.5&&Math.abs(vf)>3){const hx=-cs*1.9,hy=-sn*1.9;
+  const lw={x:c.x+hx-rx*1.0,y:c.y+hy-ry*1.0},rw={x:c.x+hx+rx*1.0,y:c.y+hy+ry*1.0};
+  if(c.lw){skid(c.lw,lw);skid(c.rw,rw);}c.lw=lw;c.rw=rw;
+  const kS=clamp(gl/2.5,.2,1);if(Math.random()<dt*(10+40*kS)){const sd=Math.random()<.5?-1:1;puff(c.x+hx+rx*sd*.95,c.y+hy+ry*sd*.95,c.vx*.1+rx*sd*.6,c.vy*.1+ry*sd*.6,.8+Math.random()*.6,.7+Math.random()*.8+kS*.6,M.id==='lune'?'205,205,210':M.id==='mars'?'226,160,120':'238,238,242',1.4+kS*1.6);}
+ }else{c.lw=null;c.rw=null;}
+}
+const IPL=[];
+function ipSnap(){for(const c of [P].concat(ENS,TRAF)){if(!c)continue;c._x0=c.x;c._y0=c.y;c._h0=c.h;}}
+function ipSwap(al){IPL.length=0;for(const c of [P].concat(ENS,TRAF)){if(!c||c._x0===undefined)continue;IPL.push([c,c.x,c.y,c.h]);c.x=c._x0+(c.x-c._x0)*al;c.y=c._y0+(c.y-c._y0)*al;c.h=c._h0+wrap(c.h-c._h0)*al;}}
+function ipBack(){for(const [c,x,y,h] of IPL){c.x=x;c.y=y;c.h=h;}IPL.length=0;}
 function stepCar(c,dt){
+ if(PHYS_ON&&c===P&&!c.uT&&tmode!=='auto')return stepPhys(c,dt);
  const cs=Math.cos(c.h),sn=Math.sin(c.h),rx=-sn,ry=cs;
  const vf=c.vx*cs+c.vy*sn,vl=c.vx*rx+c.vy*ry;
  if(SP_ON&&RACE&&RACE.st==='go'&&(c.race||c===P)){
@@ -1043,7 +1117,7 @@ function trafS(i,n){let s=S0+20+(i-(n-1)/2)*(1000/n)+Math.random()*12;if(Math.ab
 var RND_EN=false;
 function maxEn(){return (SCN||RACE||!RND_EN)?0:(kills<3?1:2);}
 function posTraf(t,dt){const l=lane(t.s,t.off);t.kick*=Math.max(0,1-3*dt);t.x=l.x-l.ty*t.kick;t.y=l.y+l.tx*t.kick;t.h=Math.atan2(l.ty*t.dir,l.tx*t.dir)+(t.mg?Math.atan(t.mgSl||0)*t.dir:0);t.vx=l.tx*t.dir*t.v;t.vy=l.ty*t.dir*t.v;}
-function dmgP(d,sx,sy){if(P.hp<=0)return;d*=(P.arm||1);if(RACE)d*=RC_PDM[DIFF]||1;sfx('hit');P.lastHit=tPlay;const d0=d;if(P.sh>0){const a=Math.min(P.sh,d);P.sh-=a;d-=a;if(a>0)P.shH=.35;}P.hp-=d;if(d>.35)dmAdd(P,d,sx,sy,d>=14?'big':'');vitalHit(d0,d);}
+function dmgP(d,sx,sy){if(P.hp<=0)return;d*=(P.arm||1)*PXDM[PXD];if(RACE)d*=RC_PDM[DIFF]||1;sfx('hit');P.lastHit=tPlay;const d0=d;if(P.sh>0){const a=Math.min(P.sh,d);P.sh-=a;d-=a;if(a>0)P.shH=.35;}P.hp-=d;if(d>.35)dmAdd(P,d,sx,sy,d>=14?'big':'');vitalHit(d0,d);}
 function uturn(){if(!P||P.hp<=0||P.uT||tPlay<P.utCd)return;if(RACE){showMsg('Pas de demi-tour en course');msgT=1.2;return;}if(P.ni>=0&&WH[P.ni]>.5){showMsg('Demi-tour impossible ici');msgT=1.4;return;}P.ov=null;P.lat=3.5;P.uT={t:0,h0:P.h};hideMsg();}
 function laneOcc(dir,len){const s0=P.ni*DS;for(const t of TRAF){if(t.dir===dir)continue;const d=(t.s-s0)*dir;if(d>-8&&d<len)return true;}return false;}
 function ovTarget(){let best=null,bg=1e9;const s0=P.ni*DS,lo=(P.x-PX[P.ni])*RX[P.ni]+(P.y-PY[P.ni])*RY[P.ni];
@@ -1185,6 +1259,7 @@ function driftAuto(dt){
   const kS=wrap(Math.atan2(b.ty,b.tx)-Math.atan2(a.ty,a.tx))/L,k=Math.abs(kS);
   DRIFTH[Math.min(9,Math.floor(k/.002))]++;
   if(k>DRIFT_K*.7){const lat=v*v*k,m=DFA_MAX*Math.min(2.4,DRIFT_P/.5);tg=Math.sign(kS)*m*clamp((lat-5)/22,0,1)*clamp((v-20)/14,0,1);}}
+ if(PHYS_ON&&tmode!=='auto'){P.dfA=0;return;}
  const o=P.dfA||0;P.dfA=o+clamp(tg-o,-1.9*dt,2.6*dt);
  if(Math.abs(o)<.2&&Math.abs(P.dfA)>=.2){DRIFTN++;sfx('slip',P.x,P.y);}
 }
@@ -1224,7 +1299,10 @@ function placeAt(e,dist,lat,spd,mode){
  e.x=l.x;e.y=l.y;e.h=hd+(mode===1?Math.PI:mode===2?Math.PI/2:0);
  const sg=mode===1?-1:1;e.vx=l.tx*d*spd*sg;e.vy=l.ty*d*spd*sg;e.w=0;e.lw=null;e.rw=null;e.ni=-1;}
 var DIFF=1,RAMOK=false,VIT_G=1.18,PW_G=1.3,PW_P=1.3;
-const DIFFN=['Facile','Normal','Dur','Enfer'],DIFFHP=[1.3,2.6,3.8,5.2],DIFFG=[1.6,2.4,3.2,4.2],DIFFEX=[0,0,1,2];
+/* 19/12 : la difficulté choisie dans le jeu (Facile / Normal / Difficile) ; le panneau TESTS peut toujours la changer */
+var PXD=1;try{const v=localStorage.getItem('px_diff');if(v!=null)PXD=Math.max(0,Math.min(2,+v||0));}catch(e){}DIFF=PXD;
+const PXDM=[.7,1,1.15];/* dégâts reçus selon la difficulté du joueur */
+const DIFFN=['Facile','Normal','Difficile','Enfer'],DIFFHP=[1.3,2.6,3.8,5.2],DIFFG=[1.6,2.4,3.2,4.2],DIFFEX=[0,0,1,2];
 const EV={
  std:{n:'Standard',hp:1,arm:1},
  blinde:{n:'Blindé',hp:1.35,arm:.55,vm:.93,ms:1.5},
@@ -1830,6 +1908,7 @@ function manualCtl(c,dt){
  st=clamp(st,-1,1);c.steer+=(st-c.steer)*Math.min(1,dt*9);
  const target=GEARV[gear];
  c.thr=gear===0?(c.vf>1?-1:0):clamp((target-c.vf)>0?(target-c.vf)*2.5:(target-c.vf)*0.5,-0.8,1);
+ c.thI=gear>0&&target>=c.vf-4?1:0;/* 19/12 étape A : « le pied reste sur l'accélérateur » tant que la vitesse choisie n'est pas dépassée (pour tenir une glisse) */
  c.hb=(inp.hb||!!k['shift']||(gear===0&&c.vf<1.5))?1:0;
 }
 function autoCtl(c,dt,lat,dir){
@@ -2538,7 +2617,7 @@ function drawVeh(c){
  if(c.foot){cx.rotate(-c.h);drawFoot(c);cx.restore();return;}
  if(c.prop){drawProp(c);cx.restore();return;}
  const lf=c.air>0?Math.sin(Math.PI*clamp(1-c.air/c.airM,0,1)):0;
- if(Q>=1){cx.fillStyle='rgba(0,0,0,'+(.38-lf*.14).toFixed(2)+')';rr(-c.len/2+.4+lf*1.1,-c.wid/2+.55+lf*1.8,c.len,c.wid,.8);}
+ if(Q>=1){const pX=c.isP&&PHYS_ON?clamp(-(c.axS||0)*.05,-.35,.35):0,pY=c.isP&&PHYS_ON?clamp(-(c.ayS||0)*.045,-.4,.4):0;cx.fillStyle='rgba(0,0,0,'+(.38-lf*.14).toFixed(2)+')';rr(-c.len/2+.4+lf*1.1+pX,-c.wid/2+.55+lf*1.8+pY,c.len,c.wid,.8);}
  if(lf>0){const sc=1+lf*.2;cx.scale(sc,sc);}
   cx.drawImage(SPR[c.spr],-c.len/2,-c.wid/2,c.len,c.wid);if(c.isP&&(c.shH||0)>.06){cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=clamp(c.shH*.8,0,.3);cx.drawImage(SPR[c.spr],-c.len/2,-c.wid/2,c.len,c.wid);cx.restore();}
  if(c.dmV||c.hp<c.hpMax*.75)dmDraw(c);
@@ -3083,9 +3162,10 @@ function frame(now){
  emaFt+=(raw-emaFt)*0.05;
  if(emaFt>25)qBad+=dt;else qBad=Math.max(0,qBad-dt);
  if(qBad>1.5){if(Q>=2&&SHPa>1.3){SHPa=Math.max(1.25,SHPa-.5);resize();qBad=0;emaFt=18;}else if(Q>0){setQ(Q-1);qBad=0;emaFt=18;}}
- while(acc>=1/60&&n<4){acc-=1/60;n++;if(hitStop>0){hitStop-=1/60;hsK++;if(hsK%3)continue;}step(1/60);}
+ while(acc>=1/60&&n<4){acc-=1/60;n++;if(hitStop>0){hitStop-=1/60;hsK++;if(hsK%3)continue;}if(PHYS_ON)ipSnap();step(1/60);}
  if(acc>4/60)acc=0;
- draw();hud(dt);requestAnimationFrame(frame);
+ // 19/12 · image lissée entre deux pas de physique (plus d'à-coups quand le téléphone n'affiche pas pile 60 images/s)
+ if(PHYS_ON){const al=clamp(acc*60,0,1);ipSwap(al);try{draw();}finally{ipBack();}}else draw();hud(dt);requestAnimationFrame(frame);
 }
 showMsg('Chargement des images...');
 loadAll(()=>{
@@ -3466,7 +3546,8 @@ function upgUI(){
   b.addEventListener('click',()=>{CATCH=V[(idx()+1)%3];try{localStorage.setItem('px_catch',String(CATCH));}catch(e){}lab();});}
 })();
 var COLN={tr:0,trS:0,trP:0,trPS:0,cc:0,ccS:0,ev:[]};
-window.PROTO={themeF:()=>THEME,inThF:i=>inTh(i),hiF:()=>hi,decF:()=>DEC.length,drift:(on,k,p)=>{if(on!==undefined)DRIFT_ON=on;if(k!==undefined)DRIFT_K=k;if(p!==undefined)DRIFT_P=p;return {dfA:+(P.dfA||0).toFixed(2),on:DRIFT_ON,k:DRIFT_K,p:DRIFT_P,n:DRIFTN,h:DRIFTH.join(','),hits:(typeof COLN!=='undefined'?JSON.stringify(COLN).slice(0,160):''),ens:ENS.filter(e=>e.hp>0).length,rnd:RND_EN,sl:!!P.sliding,off:!!P.off}},setCapG:v=>{capG=v;},MISf:()=>MIS,PLf:()=>P,rcP:()=>rcOf(P),QTf:()=>QT,ITMf:()=>ITM,ENSf:()=>ENS,zoneSegF:k=>zoneSeg(k),tunOfF:k=>tunOf(k),misTunFixF:()=>misTunFix(),r2st:()=>({roq:ammoR,mn:MN.n,ol:OIL.n,cr:credits,hp:Math.round(P.hp),kills,enHp:Math.round(ENS.reduce((a,e)=>a+Math.max(0,e.hp),0))}),tmodeF:()=>tmode,PXarrF:()=>PX,OILSf:()=>OILS,OILf:()=>OIL,OILNf:()=>OILN,oilPutF:oilPut,oilDropF:oilDrop,roadCurvF:roadCurv,mineBlastF:(m,h)=>mineBlast(m,h),hitStopF:()=>hitStop,BXf:()=>({F:BXF,R:BXR,D:BXD,S:BXS,C:BXC,E:BXE}),DSf:()=>DS,RXf:()=>RX,RYf:()=>RY,PYf:()=>PY,tPlayF:()=>tPlay,MINESf:()=>MINES,MNf:()=>MN,mineDropF:c=>mineDrop(c||P),stepMinesF:stepMines,launchF:launch,ERKf:()=>ERK,inpf:()=>inp,AUDf:()=>({AC,MG,SKD,ENG}),camSet:(x,y)=>{cam.x=x;cam.y=y;},setPG:v=>{RC_PG=v;},hudF:d=>hud(d),setAgg:(a,b,c,d,e)=>{if(a!==undefined)RC_GN=a;if(b!==undefined)RC_HY=b;if(c!==undefined)RC_LD=c;if(d!==undefined)RC_HYs=d;if(e!==undefined)RC_ST=e;},SPNf:()=>SPN,resetSPN:()=>{SPN.n=0;SPN.nP=0;SPN.tl=[0,0,0,0,0,0];SPN.ev=[];},setSP:(a,b,c,d)=>{if(a!==undefined)SP_V0=a;if(b!==undefined)SP_V1=b;if(c!==undefined)RC_REF=c;if(d!==undefined)SP_ON=d;},ROCf:()=>ROC,rkV:()=>rkV(),setRCO:(a,b,c,d,m)=>{RC_OH0=a;RC_OH1=b;RC_OH2=c;RC_OP=d;if(m!==undefined)RC_OM=m;},COLN:()=>COLN,resetCOLN:()=>{for(const k in COLN)COLN[k]=(k==='ev'?[]:0);},setRCLV:v=>{RC_LV=v;},setAFIRE:v=>{AFIRE=v;},TRAFf:()=>TRAF,capV:()=>GEARV[capG],rcLim,rcPick,RCf:()=>RACE,RCO,raceStart,raceStop,rcRank,rcOf,rcHud,setAF:v=>{AF=v;},setRCK:v=>{RCK=v;},setRCG:v=>{RC_GRIP=v;},TGTf:()=>TGT,CATCHf:()=>CATCH,setCatch:v=>{CATCH=v;},CAMF:()=>({x:cam.x,y:cam.y,sc:LSC,W,H,CY:Math.max(H*.25,(H-CKH)*.5)}),audUpdG:()=>audUpd,SHPf:()=>({SHP,SHPa,DPR,CHR}),rdOf:(c)=>{const i=c.ni;if(i<0)return null;const lo=(c.x-PX[i])*RX[i]+(c.y-PY[i])*RY[i];const th=wrap(c.h-Math.atan2(TY[i],TX[i]));return {i,lo,rw:rwI(i),th:(P.dir<0?wrap(th+Math.PI):th)};},getSCN:()=>SCN,ZST:()=>({zoomA,ZENG,ZBXs,ZBYs,sc0:0}),bigBlast,BXN:()=>[BXF.length,BXD.length,BXS.length,BXH.length,BXC.length],BXDBG:()=>({f:BXF.map(f=>[+f.t.toFixed(2),+f.R.toFixed(1),Math.round(f.x-P.x),Math.round(f.y-P.y)]),r:BXR.map(r=>[+r.t.toFixed(2),+r.R.toFixed(1)]),cam:[Math.round(cam.x-P.x),Math.round(cam.y-P.y),+cam.z.toFixed(2)],sc:0}),gotoMega,gotoRamp,rampGet,RAMPC,bldNear:(x,y)=>{const o=[];nearBld(x,y,q=>o.push({x:+q.x.toFixed(1),y:+q.y.toFixed(1),w:q.w,h:q.h,a:q.a,r:q.r,dome:q.dome}));return o;},mgIn,mgBlend:(sx)=>{mgInfo(sx);return MGM;},mgInfo:(sx)=>{mgInfo(sx);return[MGM,MGT];},mgPh,mgB,mgLk,gotoLoop,XL,xTry,lvC,lvT,lvlI,LPX,loopTheta,LP_L,LP_U0,xOrder,MG_K0,MG_P,MG_N,MG_LEAD,MG_CORE,zNameI,rampCarOff,mkMerge,rampSpawn,UPG,applyUpg,upgStats,estatOf,gearboxE,engOf,SHK:()=>SHK,dmAdd,dmClear,dmLv,get zoomA(){return zoomA},setZoomOn:v=>{zoomOn=v;},zoomOn:()=>zoomOn,vitalUpd,dmgP,dmgE,GLN,GWD,holeQ,tunGeo,ANI:()=>ANI,BRD:()=>BRD,DRNf:()=>DRN,TRNf:()=>TRN,FILLn:()=>FILL.length,DECn:()=>DEC.length,OVERf:()=>OVER,Bf:()=>B,tunOf,PEDf:()=>PED,FOOT:()=>ENS.filter(e=>e.foot).length,setRamN:v=>{RAMN=v;},spark,mkFoot,FDEAD,WRK,IMP,FX,wreckAdd,LIFE:()=>({ped:PED.length,lp:LP.length,drn:DRN.length,vt:vtL.length,sm:smL.length,dec:DEC.length}),setDiff:v=>{DIFF=v;},setRam:v=>{RAMOK=!!v;if(P)P.ram=v?1:0;},enemyOf,EV,COMP,barrageAt,drawWater,SPRf:()=>SPR,bakeChunk,CHs:()=>CH,PXf:i=>[PX[i],PY[i]],wetSeg,wetI,wetHW,wetKind,dbgSpr:()=>QN.map(n=>SPR[n]&&[SPR[n].width,SPR[n].height]),FBL:()=>FBL,dblOn:()=>dblOn,setDbl:v=>{dblOn=v;},dblPress,WHf:i=>WH[i],HWY,laneC:(i,k)=>laneC(i,k),ixOf,CKH:()=>CKH,tpS,TUNC,tunOf,OVERD,BW,gotoOver,sendEnemy,rainK:()=>rainK,tunin:()=>TUNIN,setRnd:v=>{RND_EN=v;},scn:scnStart,gotoZone,SCN:()=>SCN,cap:()=>capG,setCap:v=>{capG=v;},get CAR(){return CAR},carBuild,setCar,gb:()=>({pg:P.pg,rpm:P.rpm,shT:P.shT,rx:P.rx,gear}),get ready(){return ready},get P(){return P},get ENS(){return ENS},get TRAF(){return TRAF},get M(){return M},get B(){return B},get Q(){return Q},get emaFt(){return emaFt},resize,chunks:()=>CHUNKS.size,_chunk:(i,j)=>chunkGet(i,j,true),setQ,uturn,inp,step,draw,hud,toggleMode,launch,setMode:m=>{tmode=m;AF=false;modeGear();modeLbl();},setAF:v=>{tmode='auto';AF=!!v;modeGear();modeLbl();},modeClick,getAF:()=>AF,getQ:()=>Q,pause:()=>running=false,resume:()=>running=true,sim:(s)=>{for(let i=0;i<s*60;i++){step(1/60);if(i%3===0)draw();}},ammo:()=>[ammoL,ammoR],kills:()=>kills,credits:()=>credits,SK,TOT:()=>(P.ni-I0)*DS,setPilot:v=>{PILOT_MATEO=v;},EPILOT,gear:()=>gear,setGear:g=>{gear=g;},gearUp,gearDown,zoom:z=>{zoomT=z;zoomU=z;},snd:()=>({ac:AC?AC.state:null,on:sndOn,n:sfxN}),audInit,rp:i=>[PX[i],PY[i]],road:()=>[lo,hi,I0],nB:()=>B.length,zoneS,zoneI,ZLEN,tp:(s)=>{ensureRoad(Math.round(s/DS)+10);const l=lane(s,3.5);const i=Math.round(s/DS);P.x=l.x;P.y=l.y;P.h=Math.atan2(l.ty,l.tx);P.ni=i;P.vx=Math.cos(P.h)*20;P.vy=Math.sin(P.h)*20;ensureRoad(i);decorate();}};
+window.PROTO={physSim:(seq,ph,v0)=>{if(ph)Object.assign(PHY,ph);PH_TEST=1;const c=Object.assign({},P);c.vx=Math.cos(c.h)*(v0||0);c.vy=Math.sin(c.h)*(v0||0);c.w=0;c.del=0;c.axS=0;c.lw=null;c.rw=null;const out=[];let t=0;
+ for(const [n,st,th,hb,ti] of seq){for(let i=0;i<n;i++){c.steer=st;c.thr=th;c.hb=hb;c.thI=ti||0;stepPhys(c,1/60);t++;if(t%12===0)out.push([+(t/60).toFixed(1),st,th,hb,+c.vf.toFixed(1),+c.vl.toFixed(1),+(c.beta*57.3).toFixed(0),+c.w.toFixed(2),c.sliding?1:0]);}}PH_TEST=0;return out},physT:o=>{if(o){if(o.ph)Object.assign(PHY,o.ph);if(o.on!==undefined)PHYS_ON=o.on;if(o.tm)tmode=o.tm;if(o.g!==undefined)gear=o.g;if(o.keys)inp.keys=o.keys;if(o.hb!==undefined)inp.hb=o.hb;}return{thr:+(P.thr||0).toFixed(2),hb:P.hb,off:P.off,G:P.G,mg:M.grip,del:+(P.del||0).toFixed(2),axS:+(P.axS||0).toFixed(2),vf:+(P.vf||0).toFixed(1),vl:+(P.vl||0).toFixed(1),beta:+(P.beta||0).toFixed(2),w:+(P.w||0).toFixed(2),sl:P.sliding?1:0,on:PHYS_ON,tm:tmode,g:gear}},themeF:()=>THEME,inThF:i=>inTh(i),hiF:()=>hi,decF:()=>DEC.length,drift:(on,k,p)=>{if(on!==undefined)DRIFT_ON=on;if(k!==undefined)DRIFT_K=k;if(p!==undefined)DRIFT_P=p;return {dfA:+(P.dfA||0).toFixed(2),on:DRIFT_ON,k:DRIFT_K,p:DRIFT_P,n:DRIFTN,h:DRIFTH.join(','),hits:(typeof COLN!=='undefined'?JSON.stringify(COLN).slice(0,160):''),ens:ENS.filter(e=>e.hp>0).length,rnd:RND_EN,sl:!!P.sliding,off:!!P.off}},setCapG:v=>{capG=v;},MISf:()=>MIS,PLf:()=>P,rcP:()=>rcOf(P),QTf:()=>QT,ITMf:()=>ITM,ENSf:()=>ENS,zoneSegF:k=>zoneSeg(k),tunOfF:k=>tunOf(k),misTunFixF:()=>misTunFix(),r2st:()=>({roq:ammoR,mn:MN.n,ol:OIL.n,cr:credits,hp:Math.round(P.hp),kills,enHp:Math.round(ENS.reduce((a,e)=>a+Math.max(0,e.hp),0))}),tmodeF:()=>tmode,PXarrF:()=>PX,OILSf:()=>OILS,OILf:()=>OIL,OILNf:()=>OILN,oilPutF:oilPut,oilDropF:oilDrop,roadCurvF:roadCurv,mineBlastF:(m,h)=>mineBlast(m,h),hitStopF:()=>hitStop,BXf:()=>({F:BXF,R:BXR,D:BXD,S:BXS,C:BXC,E:BXE}),DSf:()=>DS,RXf:()=>RX,RYf:()=>RY,PYf:()=>PY,tPlayF:()=>tPlay,MINESf:()=>MINES,MNf:()=>MN,mineDropF:c=>mineDrop(c||P),stepMinesF:stepMines,launchF:launch,ERKf:()=>ERK,inpf:()=>inp,AUDf:()=>({AC,MG,SKD,ENG}),camSet:(x,y)=>{cam.x=x;cam.y=y;},setPG:v=>{RC_PG=v;},hudF:d=>hud(d),setAgg:(a,b,c,d,e)=>{if(a!==undefined)RC_GN=a;if(b!==undefined)RC_HY=b;if(c!==undefined)RC_LD=c;if(d!==undefined)RC_HYs=d;if(e!==undefined)RC_ST=e;},SPNf:()=>SPN,resetSPN:()=>{SPN.n=0;SPN.nP=0;SPN.tl=[0,0,0,0,0,0];SPN.ev=[];},setSP:(a,b,c,d)=>{if(a!==undefined)SP_V0=a;if(b!==undefined)SP_V1=b;if(c!==undefined)RC_REF=c;if(d!==undefined)SP_ON=d;},ROCf:()=>ROC,rkV:()=>rkV(),setRCO:(a,b,c,d,m)=>{RC_OH0=a;RC_OH1=b;RC_OH2=c;RC_OP=d;if(m!==undefined)RC_OM=m;},COLN:()=>COLN,resetCOLN:()=>{for(const k in COLN)COLN[k]=(k==='ev'?[]:0);},setRCLV:v=>{RC_LV=v;},setAFIRE:v=>{AFIRE=v;},TRAFf:()=>TRAF,capV:()=>GEARV[capG],rcLim,rcPick,RCf:()=>RACE,RCO,raceStart,raceStop,rcRank,rcOf,rcHud,setAF:v=>{AF=v;},setRCK:v=>{RCK=v;},setRCG:v=>{RC_GRIP=v;},TGTf:()=>TGT,CATCHf:()=>CATCH,setCatch:v=>{CATCH=v;},CAMF:()=>({x:cam.x,y:cam.y,sc:LSC,W,H,CY:Math.max(H*.25,(H-CKH)*.5)}),audUpdG:()=>audUpd,SHPf:()=>({SHP,SHPa,DPR,CHR}),rdOf:(c)=>{const i=c.ni;if(i<0)return null;const lo=(c.x-PX[i])*RX[i]+(c.y-PY[i])*RY[i];const th=wrap(c.h-Math.atan2(TY[i],TX[i]));return {i,lo,rw:rwI(i),th:(P.dir<0?wrap(th+Math.PI):th)};},getSCN:()=>SCN,ZST:()=>({zoomA,ZENG,ZBXs,ZBYs,sc0:0}),bigBlast,BXN:()=>[BXF.length,BXD.length,BXS.length,BXH.length,BXC.length],BXDBG:()=>({f:BXF.map(f=>[+f.t.toFixed(2),+f.R.toFixed(1),Math.round(f.x-P.x),Math.round(f.y-P.y)]),r:BXR.map(r=>[+r.t.toFixed(2),+r.R.toFixed(1)]),cam:[Math.round(cam.x-P.x),Math.round(cam.y-P.y),+cam.z.toFixed(2)],sc:0}),gotoMega,gotoRamp,rampGet,RAMPC,bldNear:(x,y)=>{const o=[];nearBld(x,y,q=>o.push({x:+q.x.toFixed(1),y:+q.y.toFixed(1),w:q.w,h:q.h,a:q.a,r:q.r,dome:q.dome}));return o;},mgIn,mgBlend:(sx)=>{mgInfo(sx);return MGM;},mgInfo:(sx)=>{mgInfo(sx);return[MGM,MGT];},mgPh,mgB,mgLk,gotoLoop,XL,xTry,lvC,lvT,lvlI,LPX,loopTheta,LP_L,LP_U0,xOrder,MG_K0,MG_P,MG_N,MG_LEAD,MG_CORE,zNameI,rampCarOff,mkMerge,rampSpawn,UPG,applyUpg,upgStats,estatOf,gearboxE,engOf,SHK:()=>SHK,dmAdd,dmClear,dmLv,get zoomA(){return zoomA},setZoomOn:v=>{zoomOn=v;},zoomOn:()=>zoomOn,vitalUpd,dmgP,dmgE,GLN,GWD,holeQ,tunGeo,ANI:()=>ANI,BRD:()=>BRD,DRNf:()=>DRN,TRNf:()=>TRN,FILLn:()=>FILL.length,DECn:()=>DEC.length,OVERf:()=>OVER,Bf:()=>B,tunOf,PEDf:()=>PED,FOOT:()=>ENS.filter(e=>e.foot).length,setRamN:v=>{RAMN=v;},spark,mkFoot,FDEAD,WRK,IMP,FX,wreckAdd,LIFE:()=>({ped:PED.length,lp:LP.length,drn:DRN.length,vt:vtL.length,sm:smL.length,dec:DEC.length}),setDiff:v=>{DIFF=v;},setRam:v=>{RAMOK=!!v;if(P)P.ram=v?1:0;},enemyOf,EV,COMP,barrageAt,drawWater,SPRf:()=>SPR,bakeChunk,CHs:()=>CH,PXf:i=>[PX[i],PY[i]],wetSeg,wetI,wetHW,wetKind,dbgSpr:()=>QN.map(n=>SPR[n]&&[SPR[n].width,SPR[n].height]),FBL:()=>FBL,dblOn:()=>dblOn,setDbl:v=>{dblOn=v;},dblPress,WHf:i=>WH[i],HWY,laneC:(i,k)=>laneC(i,k),ixOf,CKH:()=>CKH,tpS,TUNC,tunOf,OVERD,BW,gotoOver,sendEnemy,rainK:()=>rainK,tunin:()=>TUNIN,setRnd:v=>{RND_EN=v;},scn:scnStart,gotoZone,SCN:()=>SCN,cap:()=>capG,setCap:v=>{capG=v;},get CAR(){return CAR},carBuild,setCar,gb:()=>({pg:P.pg,rpm:P.rpm,shT:P.shT,rx:P.rx,gear}),get ready(){return ready},get P(){return P},get ENS(){return ENS},get TRAF(){return TRAF},get M(){return M},get B(){return B},get Q(){return Q},get emaFt(){return emaFt},resize,chunks:()=>CHUNKS.size,_chunk:(i,j)=>chunkGet(i,j,true),setQ,uturn,inp,step,draw,hud,toggleMode,launch,setMode:m=>{tmode=m;AF=false;modeGear();modeLbl();},setAF:v=>{tmode='auto';AF=!!v;modeGear();modeLbl();},modeClick,getAF:()=>AF,getQ:()=>Q,pause:()=>running=false,resume:()=>running=true,sim:(s)=>{for(let i=0;i<s*60;i++){step(1/60);if(i%3===0)draw();}},ammo:()=>[ammoL,ammoR],kills:()=>kills,credits:()=>credits,SK,TOT:()=>(P.ni-I0)*DS,setPilot:v=>{PILOT_MATEO=v;},EPILOT,gear:()=>gear,setGear:g=>{gear=g;},gearUp,gearDown,zoom:z=>{zoomT=z;zoomU=z;},snd:()=>({ac:AC?AC.state:null,on:sndOn,n:sfxN}),audInit,rp:i=>[PX[i],PY[i]],road:()=>[lo,hi,I0],nB:()=>B.length,zoneS,zoneI,ZLEN,tp:(s)=>{ensureRoad(Math.round(s/DS)+10);const l=lane(s,3.5);const i=Math.round(s/DS);P.x=l.x;P.y=l.y;P.h=Math.atan2(l.ty,l.tx);P.ni=i;P.vx=Math.cos(P.h)*20;P.vy=Math.sin(P.h)*20;ensureRoad(i);decorate();}};
 
 /* ===== V16 : MODE MISSION (le hub envoie la mission, La Route renvoie le resultat) =====
    hub -> {type:'route-init', mission:{type, nom, intro, dist, zone, diff, sub, ennemis, n, armes, depart, trafic, veh:{id, upg, ram, roq, coque, stock}}}
@@ -3514,7 +3595,7 @@ function misStart(){if(MIS)MIS.arret=null;
  if(RACE)raceStop(true);
  $m('mfin').style.display='none';
  ENS.length=0;ROC.length=0;SCN=null;MINES.length=0;OILS.length=0;ERK.length=0;
- DIFF=clamp(M.diff|0,0,3);deadT=0;
+ DIFF=clamp((M.diff|0)+(PXD-1),0,3);deadT=0;/* 19/12 : la difficulté du joueur décale celle de la mission (Facile −1, Difficile +1) */
  initGame();P.exd=0;P.gone=0;
  MIS.regen=k==='essai'||!!M.regen;MIS.mort=k!=='course'&&k!=='essai';
  const st=(M.veh&&M.veh.stock)||{},put=()=>{ammoR=MIS.regen?RK_MAX:Math.min(RK_MAX,st.roq|0);MN.n=MIS.regen?MN.max:Math.min(MN.max,st.mines|0);OIL.n=MIS.regen?OIL.max:Math.min(OIL.max,st.huile|0);
@@ -3640,18 +3721,23 @@ function misDrawTheme(vis){
    const b=hsh(i*29+sd);if(b<.3){cx.fillStyle='#2a4a7a';cx.fillRect(l.x-.4,l.y-.5,.8,1);}else if(b<.55){cx.strokeStyle='#121212';cx.lineWidth=.35;cx.beginPath();cx.arc(l.x+R*.3,l.y+R*.2,.55,0,6.283);cx.stroke();}else if(b<.7){cx.fillStyle='#7a3a1e';cx.fillRect(l.x-R*.5,l.y-.3,.9,.6);}else if(b<.8){cx.fillStyle='#c8b26a';cx.fillRect(l.x+.2,l.y-R*.4,.5,.4);}}}
  cx.restore();}
 /* ===== LABO DE PILOTAGE v2 (14/12 soir, Flo : « simple, vitesse et dérapage sans limite ») ===== */
-const LAB=(()=>{const d={vit:0,der:5,circ:1,carte:''};try{return Object.assign(d,JSON.parse(localStorage.getItem('px_labo2')||'{}'));}catch(e){return d;}})();
+const LAB=(()=>{const d={vit:0,der:5,circ:1,carte:'',phys:1,ad:5,bal:0,masse:5,aide:2};try{return Object.assign(d,JSON.parse(localStorage.getItem('px_labo2')||'{}'));}catch(e){return d;}})();
 const labOn=()=>!!(MIS&&MIS.cfg&&MIS.cfg.labo);
 function labSave(){try{localStorage.setItem('px_labo2',JSON.stringify(LAB));}catch(e){}}
 function labDer(d){DRIFT_ON=d>0?1:0;DRIFT_P=.1*d;DRIFT_K=d>=5?Math.max(.0011,.0055*Math.pow(.86,d-5)):.0055*(1+.3*(5-d));M.grip=1;}
 function labTop(){return Math.round(upgStats().top*(1+LAB.vit));}
-function labApply(){if(!labOn()||!P)return;labDer(LAB.der);const S=upgStats();
+function labApply(){if(!labOn()||!P)return;labDer(LAB.der);PHYS_ON=!!LAB.phys;PHY.ad=.7+.06*LAB.ad;PHY.bal=LAB.bal;PHY.masse=.2*LAB.masse;PHY.aide=[0,.5,1,1.6][LAB.aide]||0;const S=upgStats();
  setCar(VEH.id,{top:S.top*(1+LAB.vit)-VEH.top,pw:S.pw*Math.pow(1+LAB.vit,1.15)/VEH.pw-1});labUI();}
-function labTxt(){return 'Vitesse +'+Math.round(LAB.vit*100)+' % ('+labTop()+' km/h maxi) · dérapage '+LAB.der+' · circulation '+(LAB.circ?'oui':'non')+' · carte '+(LAB.carte||'ville')+' · allure '+capG+' · '+VEH.nom;}
+function labTxt(){return 'Vitesse +'+Math.round(LAB.vit*100)+' % ('+labTop()+' km/h maxi) · '+(LAB.phys?'vraie physique : adhérence '+LAB.ad+', arrière '+LAB.bal+', transfert '+LAB.masse+', aide '+LAB.aide:'dérapage '+LAB.der)+' · circulation '+(LAB.circ?'oui':'non')+' · carte '+(LAB.carte||'ville')+' · allure '+capG+' · '+VEH.nom;}
 function labUI(){const L=$m('labo');if(!L)return;
  L.innerHTML='<b class="lt">LABO DE PILOTAGE</b>'
   +'<div class="lr lb"><span>Vitesse</span><button data-l="vit" data-d="-1">&minus;</button><i>+'+Math.round(LAB.vit*100)+' %<small>'+labTop()+' km/h maxi</small></i><button data-l="vit" data-d="1">+</button></div>'
-  +'<div class="lr lb"><span>D&eacute;rapage</span><button data-l="der" data-d="-1">&minus;</button><i>'+(LAB.der?LAB.der:'coup&eacute;')+'<small>'+(LAB.der===5?'normal':LAB.der<5?'plus sage':'plus fou')+'</small></i><button data-l="der" data-d="1">+</button></div>'
+  +'<div class="lr"><button data-p="1" class="lw" style="flex:2">Physique : '+(LAB.phys?'<b style=color:#7affc8>VRAIE (drift)</b>':'ANCIENNE')+'</button></div>'
+  +(LAB.phys?'<div class="lr lb"><span>Adh&eacute;rence</span><button data-l="ad" data-d="-1">&minus;</button><i>'+LAB.ad+'<small>'+(LAB.ad<5?'&ccedil;a glisse':LAB.ad>5?'&ccedil;a colle':'normale')+'</small></i><button data-l="ad" data-d="1">+</button></div>'
+   +'<div class="lr lb"><span>Arri&egrave;re</span><button data-l="bal" data-d="-1">&minus;</button><i>'+(LAB.bal>0?'+'+LAB.bal:LAB.bal)+'<small>'+(LAB.bal<0?'l&rsquo;arri&egrave;re d&eacute;croche':LAB.bal>0?'l&rsquo;arri&egrave;re tient':'&eacute;quilibr&eacute;')+'</small></i><button data-l="bal" data-d="1">+</button></div>'
+   +'<div class="lr lb"><span>Transfert</span><button data-l="masse" data-d="-1">&minus;</button><i>'+LAB.masse+'<small>poids qui bascule</small></i><button data-l="masse" data-d="1">+</button></div>'
+   +'<div class="lr lb"><span>Aide</span><button data-l="aide" data-d="-1">&minus;</button><i>'+['aucune','l&eacute;g&egrave;re','normale','forte'][LAB.aide]+'<small>anti t&ecirc;te-&agrave;-queue</small></i><button data-l="aide" data-d="1">+</button></div>'
+   :'<div class="lr lb"><span>D&eacute;rapage</span><button data-l="der" data-d="-1">&minus;</button><i>'+(LAB.der?LAB.der:'coup&eacute;')+'<small>'+(LAB.der===5?'normal':LAB.der<5?'plus sage':'plus fou')+'</small></i><button data-l="der" data-d="1">+</button></div>')
   +'<div class="lr"><button data-c="1" class="lw">Circulation : '+(LAB.circ?'OUI':'NON')+'</button><button data-m="1" class="lw">Carte : '+({'':'VILLE',desert:'D&Eacute;SERT',zigzag:'ZIGZAG'})[LAB.carte||'']+'</button></div>'
   +'<div class="lr"><button data-z="1" class="lw">Remettre &agrave; z&eacute;ro</button><button data-x="1" class="lw">Fermer</button></div>'
   +'<div class="lc">Mets l&rsquo;allure &agrave; 6, monte jusqu&rsquo;&agrave; ce que &ccedil;a te plaise, et renvoie-moi cette ligne :<code>'+labTxt()+'</code></div>';}
@@ -3660,9 +3746,11 @@ function labInit(){const b=$m('bLabo'),L=$m('labo');if(!b||!L)return;b.style.dis
   L.addEventListener('pointerdown',e=>{e.stopPropagation();const t=e.target.closest('button');if(!t)return;e.preventDefault();
    if(t.dataset.l==='vit')LAB.vit=+Math.max(0,LAB.vit+.1*(+t.dataset.d)).toFixed(2);
    else if(t.dataset.l==='der')LAB.der=Math.max(0,LAB.der+(+t.dataset.d));
+   else if(t.dataset.l==='ad')LAB.ad=clamp(LAB.ad+(+t.dataset.d),1,10);else if(t.dataset.l==='bal')LAB.bal=clamp(LAB.bal+(+t.dataset.d),-4,4);else if(t.dataset.l==='masse')LAB.masse=clamp(LAB.masse+(+t.dataset.d),0,10);else if(t.dataset.l==='aide')LAB.aide=clamp(LAB.aide+(+t.dataset.d),0,3);
+   else if(t.dataset.p){LAB.phys=LAB.phys?0:1;}
    else if(t.dataset.c){LAB.circ=LAB.circ?0:1;}
    else if(t.dataset.m){LAB.carte=({'':'desert',desert:'zigzag',zigzag:''})[LAB.carte||''];labSave();MIS.cfg.theme=LAB.carte||null;L.classList.remove('on');misStart();running=true;return;}
-   else if(t.dataset.z){Object.assign(LAB,{vit:0,der:5});}
+   else if(t.dataset.z){Object.assign(LAB,{vit:0,der:5,phys:1,ad:5,bal:0,masse:5,aide:2});}
    else if(t.dataset.x){L.classList.remove('on');return;}
    sfx('click');labSave();labApply();});}
  labApply();}
