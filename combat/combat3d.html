@@ -3138,7 +3138,7 @@ function raiseAlarm(src,why){if(G.alarm)return;G.alarm=1;const early=G.clock>2;i
  G.fx.push({t:"banner",txt:why+(early?(G.m.clockNm?" · LES RENFORTS ARRIVENT 2 TOURS PLUS TÔT":" · CERBÈRE ARRIVE 2 TOURS PLUS TÔT"):"")});G.camV++}
 // 12/12 · pack discrétion : un garde en ronde voit dans un cône devant lui (90°, 6 cases), et sent ce qui le frôle
 function gardeCam(e){return{x:e.x,z:e.z,a:e.dirA||0,fov:e.fov||90,r:e.vr||6}}
-function gardeVoit(e,p){return dst(e,p)<1.6||camSees(gardeCam(e),p)}
+function gardeVoit(e,p){if(dst(e,p)<1.6){let d=Math.atan2(p.z-e.z,p.x-e.x)-(e.dirA||0);d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<1.75)return true}return camSees(gardeCam(e),p)}/* 19/12 : dans le dos (160°), un garde ne sent rien : l'Ombre peut venir égorger */
 function gardeCheck(p){if(!p||p.ally||p.fac!=="p")return;for(const e of G.U){if(!e.ronde||e.al||e.dead||e.down||e.off||e.ally||e.fac!=="e")continue;if(!gardeVoit(e,p))continue;
  e.al=1;e.lk={x:p.x,z:p.z};fl(e,"REPÉRÉ !","#ff4f3a");for(const o of G.U)if(o!==e&&o.fac===e.fac&&!o.dead&&dst(o,e)<8&&!o.al){o.al=1;o.lk=e.lk}
  if(e.alarm&&!G.alarm)raiseAlarm(p,"UN GARDE T'A VU : IL DONNE L'ALARME");G.camV++}}
@@ -7906,6 +7906,7 @@ class R3D{
    if(u.dead||u.down){v.ring.visible=false;v.eye.visible=false;if(u.dead&&u.fac!=="p"&&!u.seenOnce){g.visible=false;continue}g.visible=true;if(u.md!=="turret"){v.fall=Math.min(1,v.fall+dt*2);g.rotation.x=-v.fall*1.45;g.position.y=-v.fall*.1}else v.body.rotation.x=.5;if(v.sp){const q=v.sp;q.t+=dt;const k=Math.min(1,q.t/1.4),kk=Math.min(1,k*1.6);g.position.x=u.x+(q.x-u.x)*kk+q.ox*Math.max(0,k-.6)*16;g.position.z=u.z+(q.z-u.z)*kk+q.oz*Math.max(0,k-.6)*16;g.position.y=.2+k*1.2;g.rotation.y+=dt*6;g.rotation.z+=dt*3;if(k>=1)g.visible=false}else{if(v.drop){g.position.y-=dt*9}g.position.x=u.x;g.position.z=u.z}if(v.hpS!==u.hp||(v.st&4)!==(u.down?4:0))this.bars(u,v);continue}
    if(v.fall){v.fall=0;g.rotation.x=0;g.position.y=0}
    g.visible=u.fac==="p"||u.fac==="c"||u.vs;const ux=u.x+(u.ox||0),uz=u.z+(u.oz||0),mv=!!u.mov;g.position.x=ux;g.position.z=uz;if(G.perch){const ph=perchH(ux,uz);g.position.y+=(ph*.95-g.position.y)*.25}
+   if(u.ronde&&!u.al&&u.dirA!=null)u.face=Math.atan2(Math.cos(u.dirA),Math.sin(u.dirA));/* 19/12 : le garde regarde là où son cône regarde */
    g.rotation.y+=ang(g.rotation.y,u.face)*Math.min(1,dt*10);
    if(mv){v.wk+=dt*11;v.lL.rotation.x=Math.sin(v.wk)*.6;v.lR.rotation.x=-Math.sin(v.wk)*.6}else{v.lL.rotation.x*=.8;v.lR.rotation.x*=.8}
    if(u.md==="drone")v.body.position.y=Math.sin(T*3+u.id)*.08;

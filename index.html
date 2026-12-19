@@ -28,7 +28,7 @@ body.modOn .bg,body.modOn #grain,body.modOn #voile{visibility:hidden;animation:n
 #hud.on{opacity:1}#hud b{color:var(--tx);font-weight:600}#hud .cr{color:var(--amb)}
 #son{background:none;border:1px solid var(--ln);color:var(--dim);border-radius:4px;padding:4px 8px;font:inherit;letter-spacing:.1em}
 #reg{background:none;border:1px solid var(--ln);color:var(--dim);border-radius:4px;padding:4px 7px;font:inherit;opacity:.75}
-#regP{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(5,4,3,.72)}#regP.on{display:flex}#regP>div{width:min(380px,90vw);background:#15110d;border:1px solid #3a2f22;border-radius:8px;padding:16px}#regP h4{margin:0 0 4px;font:600 13px system-ui;letter-spacing:.18em;color:#e9c77b}#regP p{margin:0 0 10px;font:13px Georgia,serif;color:#9a8f80}#regL button{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;background:#1c1712;border:1px solid #3a2f22;border-radius:6px;color:#e9e0cf;font:600 14px system-ui}#regL button small{display:block;font:400 12px Georgia,serif;color:#9a8f80;margin-top:3px;line-height:1.35}#regL button.cur{border-color:#e9c77b;background:#2a2116}#regP .ferme{background:none;border:1px solid #3a2f22;color:#9a8f80;border-radius:6px;padding:8px 14px;font:13px system-ui}
+#regP{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(5,4,3,.72)}#regP.on{display:flex}#regP>div{width:min(380px,90vw);background:#15110d;border:1px solid #3a2f22;border-radius:8px;padding:16px}#regP h4{margin:0 0 4px;font:600 13px system-ui;letter-spacing:.18em;color:#e9c77b}#regP p{margin:0 0 10px;font:13px Georgia,serif;color:#9a8f80}#regL button{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;background:#1c1712;border:1px solid #3a2f22;border-radius:6px;color:#e9e0cf;font:600 14px system-ui}#regL button small{display:block;font:400 12px Georgia,serif;color:#9a8f80;margin-top:3px;line-height:1.35}#regL button.cur{border-color:#e9c77b;background:#2a2116}#regP .titre{background:#1c1712;border:1px solid #e9c77b;color:#e9c77b;border-radius:6px;padding:8px 12px;font:600 13px system-ui;margin:0 6px 6px 0}#regP .ferme{background:none;border:1px solid #3a2f22;color:#9a8f80;border-radius:6px;padding:8px 14px;font:13px system-ui}
 /* ---- carton de titre */
 #carton{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;z-index:4}
 #carton h1{margin:0;font:700 clamp(28px,8vw,44px)/1.05 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:#f1e6d3;text-shadow:0 2px 20px #000,0 0 40px rgba(224,162,74,.25);opacity:0;transform:translateY(8px);transition:opacity 1.4s,transform 1.4s,letter-spacing 2.4s}
@@ -238,7 +238,7 @@ h3{margin:22px 0 8px;font:600 12px var(--ui);letter-spacing:.24em;text-transform
  <div class="bg" id="bgA"></div><div class="bg" id="bgB"></div>
  <div id="voile"></div><div id="grain"></div>
  <div class="portrait g" id="pg"></div><div class="portrait d" id="pd"></div>
- <div id="hud"><span id="lieu"></span><span><span class="cr" id="cr"></span> &nbsp; <button id="son">♪ ON</button> <button id="reg" title="Réglages">⚙</button></span></div><div id="regP"><div><h4>RÉGLAGES</h4><p>Difficulté · elle compte dès le prochain combat ou mini-jeu</p><div id="regL"></div><button class="ferme">Fermer</button></div></div>
+ <div id="hud"><span id="lieu"></span><span><span class="cr" id="cr"></span> &nbsp; <button id="son">♪ ON</button> <button id="reg" title="Réglages">⚙</button></span></div><div id="regP"><div><h4>RÉGLAGES</h4><p>Difficulté · elle compte dès le prochain combat ou mini-jeu</p><div id="regL"></div><button class="titre">Changer de personnage · écran titre</button> <button class="ferme">Fermer</button></div></div>
  <div id="kj"></div>
  <div id="carton"><h1 id="ct"></h1><p id="cs"></p></div>
  <div id="texte"><div id="qui"></div><div id="ligne"></div><div id="suite">TOUCHE ▸</div></div>
@@ -666,7 +666,7 @@ const TEST = !VERROU && !TESTEUR && (() => { try { return localStorage.getItem('
 // 13/12 : hors tests, on joue toujours l'avatar (les autres persos sont dans TESTS en attendant leurs DLC)
 if (!VERROU && !TEST && ACTIF !== 'avatar') { try { localStorage.setItem('px_actif', 'avatar'); location.reload(); } catch(e) {} }
 // 19/12 · plusieurs personnages : 5 emplacements (un par profil si on veut tout essayer)
-const SLOT = (() => { try { return Math.max(1, Math.min(5, +localStorage.getItem('px_slot') || 1)); } catch(e) { return 1; } })();
+const SLOT = (() => { try { return Math.max(1, Math.min(9, +localStorage.getItem('px_slot') || 1)); } catch(e) { return 1; } })();
 const slotKey = n => n > 1 ? 'px_save_av_' + n : 'px_save_av';
 const SKEY = ACTIF === 'avatar' && TEST ? 'px_save_av_test' : ACTIF === 'avatar' ? slotKey(SLOT) : ACTIF === 'alex' ? 'px_save_alex' : ACTIF === 'yuki' ? 'px_save_yuki' : ACTIF === 'kenji' ? 'px_save_kenji' : ACTIF === 'mateo' ? 'px_save_mateo' : ACTIF === 'avatar' ? 'px_save_av' : 'px_save';
 
@@ -766,6 +766,7 @@ const DIFF_S = ['Plus de PV, des soins plus forts, des ennemis plus fragiles et 
   'Ennemis plus solides, plus précis, qui tapent plus fort et voient plus loin ; soins plus faibles ; plongées et technicien plus serrés ; route, vol et vaisseau plus durs. Entre deux missions, tu ne récupères que la moitié des PV perdus.'];
 function diffJeu() { let v = SAVE ? SAVE.diff : null; if (v == null && ACTIF === 'avatar' && SAVE && SAVE.cree) v = 1; if (v == null) { try { const x = localStorage.getItem('px_diff'); v = x == null ? 1 : +x; } catch(e) { v = 1; } } return Math.max(0, Math.min(2, +v || 0)); }
 function poserDiff(v) { v = Math.max(0, Math.min(2, +v || 0)); SAVE.diff = v; try { localStorage.setItem('px_diff', String(v)); } catch(e) {} sauver(); }
+function retourTitre(garder) { try { if (garder) sauver(); sessionStorage.removeItem('px_go'); } catch(e) {} location.reload(); }   // 19/12 : revenir à l'écran titre et à ses personnages
 function soinPv(a) { return Math.round(a.pv * [1.5, 1, .7][diffJeu()]); }
 try { localStorage.setItem('px_diff', String(diffJeu())); } catch(e) {}
 
@@ -4024,10 +4025,14 @@ async function creationAvatar() {
   cacherMenu(); cacherTexte(); plusPortraits(); jazz(false);
   decor('p00_ruelle'); pluie(.2); hud('<b>Qui es-tu ?</b>');
   await carton('Ton histoire', 'Les autres ont la leur. Celle-ci commence en bas.', 2800);
-  const ids = Object.keys(PROFILS);
-  const k = await choisir('Quel genre de survivant ?', ids.map(id => ({t:PROFILS[id].nom, s:PROFILS[id].s + '<br><b style="color:#e9c77b;font-style:normal">' + PROFILS[id].av + '</b>'})));
-  const profil = ids[k];
-  const sx = await choisir('Ta silhouette', [{t:'Homme', s:''}, {t:'Femme', s:''}]);
+  const ids = Object.keys(PROFILS); let profil, sx;
+  for (;;) {   // 19/12 (Flo) : un bouton retour si on s'est trompé d'emplacement ou de profil
+    const k = await choisir('Quel genre de survivant ?', ids.map(id => ({t:PROFILS[id].nom, s:PROFILS[id].s + '<br><b style="color:#e9c77b;font-style:normal">' + PROFILS[id].av + '</b>'})).concat([{t:'← Retour', s:'Revenir à l’écran titre et à tes personnages'}]));
+    if (k >= ids.length) return retourTitre(false);
+    profil = ids[k];
+    sx = await choisir('Ta silhouette', [{t:'Homme', s:''}, {t:'Femme', s:''}, {t:'← Retour', s:'Choisir un autre profil'}]);
+    if (sx < 2) break;
+  }
   const img = 'av_' + profil + '_' + (sx ? 'f' : 'h');
   await narr(['De dos, sous la pluie. On ne verra jamais ton visage : c’est toi qui le mets.']);
   const nom = await saisirNom(sx ? 'Nyx' : 'Rook');
@@ -6648,6 +6653,7 @@ $('reg').onclick = e => { e.stopPropagation(); clic(300); const d = diffJeu();
   $('regP').classList.add('on'); };
 $('regP').onclick = e => { e.stopPropagation(); const b = e.target.closest('[data-dif]');
   if (b) { poserDiff(+b.dataset.dif); clic(880); toast('Difficulté : ' + DIFF_N[+b.dataset.dif] + ' · dès le prochain combat'); }
+  if (e.target.closest('.titre')) { clic(300); return retourTitre(true); }
   if (b || e.target === $('regP') || e.target.closest('.ferme')) $('regP').classList.remove('on'); };
 $('son').onclick = e => { e.stopPropagation(); SAVE.son = !SAVE.son; sauver(); hud($('lieu').innerHTML); if (SAVE.son) { audio(); pluie(.05); jazz(true); } else { jazz(false); pluie(0); } };
 $('accueil').onclick = e => { if (e.target.id === 'nv' || e.target.id === 'mt' || e.target.id === 'ptBtn') return; if (VERROU && (!CODES.length || e.target.closest && e.target.closest('#cadenas,#persosV,#codeAjout'))) return;
@@ -6817,7 +6823,7 @@ if (!VERROU) {
       const lire = n => { try { return JSON.parse(localStorage.getItem(slotKey(n)) || 'null'); } catch(e) { return null; } };
       const nivDe = xp => { let n = 1; for (let i = 0; i < XP_NIV.length; i++) if ((xp || 0) >= XP_NIV[i]) n = i + 1; return n; };
       const box = document.createElement('div'); box.id = 'slots';
-      box.innerHTML = '<h4>TES PERSONNAGES</h4>' + [1, 2, 3, 4, 5].map(n => { const S = lire(n), ok = S && S.cree && S.av;
+      box.innerHTML = '<h4>TES PERSONNAGES</h4>' + Object.keys(PROFILS).map((x, i) => i + 1).map(n => { const S = lire(n), ok = S && S.cree && S.av;
         return `<button class="sl${ok ? '' : ' vide'}${n === SLOT && ok ? ' cur' : ''}" data-sl="${n}">${ok ? S.av.nom + ' · ' + (PROFILS[S.av.profil] || {nom:''}).nom : 'Emplacement libre'}<small>${ok ? 'niveau ' + nivDe(S.xp) + ' · jour ' + (S.jour || 1) + ' · ' + (S.credits || 0) + ' ₵' + (S.diff === 0 ? ' · facile' : S.diff === 2 ? ' · difficile' : '') : 'Créer un nouveau personnage'}</small>${ok ? `<span class="ef" data-ef="${n}">effacer</span>` : ''}</button>`; }).join('');
       $('jouer').after(box);
       box.onclick = e => { e.stopPropagation(); const ef = e.target.closest('[data-ef]');
