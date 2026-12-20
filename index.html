@@ -4091,15 +4091,15 @@ const BOULOTS = [
     avant:['Mme Ploum, quatre-vingt-sept ans, a les yeux rouges. Des squatteurs ont pris le dernier étage de son immeuble. Et son chat, Minou, avec.', '« Ils l’ont mis dans sa cage de transport. Je vous donnerai tout ce que j’ai. » Tout ce qu’elle a, c’est quatre-vingts crédits.']},
   {id:'toit', titre:'Nettoyage de printemps', s:'Virer trois squatteurs d’un toit pour le proprio', img:'av_toit|y02_toit', combat:'av_toit', paie:100, fouille:[10,30], xp:25, niv:1,
     avant:['Le proprio d’un immeuble veut récupérer son toit. Trois types y ont monté un campement, avec des armes.', '« La police ne monte plus si haut. Toi, si. »']},
-  {id:'pieces', titre:'Les pièces détachées', s:'Une caisse enterrée dans les Ruines · pillards et pièges', img:'av_ruines|m05_ruines', combat:'av_pieces', paie:130, fouille:[0,0], xp:35, niv:2,
+  {id:'pieces', titre:'Les pièces détachées', s:'Une caisse enterrée dans les Ruines · pillards et pièges', img:'av_ruines|m05_ruines', combat:'av_pieces', paie:130, fouille:[0,0], xp:45, niv:2,
     avant:['Un garagiste des Fonds cherche une caisse de pièces détachées, enterrée dans les Ruines avant la guerre.', 'Il te file un plan griffonné. « Attention où tu mets les pieds. Les pillards ont piégé le coin. »']},
-  {id:'livreur', titre:'Le livreur qui ne livre plus', s:'Escorter un livreur coincé dans le quartier', img:'av_livreur|p00_livreur', combat:'av_livreur', paie:150, fouille:[0,0], xp:40, niv:2,
+  {id:'livreur', titre:'Le livreur qui ne livre plus', s:'Escorter un livreur coincé dans le quartier', img:'av_livreur|p00_livreur', combat:'av_livreur', paie:150, fouille:[0,0], xp:50, niv:2,
     avant:['Un livreur appelle à l’aide depuis une impasse du quartier. Un gang a repéré sa cargaison.', 'Il faut le ramener jusqu’à la grande rue. Vivant, de préférence : c’est lui qui paie.']},
-  {id:'coiffeur', titre:'La revanche du coiffeur', s:'Le Balafré a cassé une vitrine · lui faire comprendre', img:'av_coiffeur|m04_entree', combat:'av_coiffeur', paie:140, fouille:[20,50], xp:40, niv:2,
+  {id:'coiffeur', titre:'La revanche du coiffeur', s:'Le Balafré a cassé une vitrine · lui faire comprendre', img:'av_coiffeur|m04_entree', combat:'av_coiffeur', paie:140, fouille:[20,50], xp:50, niv:2,
     avant:['Le coiffeur du coin a vu sa vitrine voler en éclats. Signé le Balafré, une petite frappe qui se prend pour un caïd.', '« Je ne veux pas qu’il meure. Je veux qu’il paie. Et qu’il ait peur de revenir. »']},
-  {id:'racket', titre:'Le grand racket', s:'Le chef du péage revient avec du renfort', img:'av_racket|m01_marche_couvert', combat:'av_racket', paie:200, fouille:[30,80], xp:55, niv:3,
+  {id:'racket', titre:'Le grand racket', s:'Le chef du péage revient avec du renfort', img:'av_racket|m01_marche_couvert', combat:'av_racket', paie:200, fouille:[30,80], xp:65, niv:3,
     avant:['Le chef des racketteurs a appris qui avait tabassé ses gars. Il est revenu au marché, et il te cherche.', 'Ozi range ses bols. « Si tu le fais tomber, le marché te devra une fière chandelle. »']},
-  {id:'collier', titre:'Le collier de Madame', s:'Reprendre un collier sur une terrasse des Cimes · discrétion conseillée', img:'av_cimes|a03_banquet', combat:'av_collier', paie:250, fouille:[0,0], xp:60, niv:3,
+  {id:'collier', titre:'Le collier de Madame', s:'Reprendre un collier sur une terrasse des Cimes · discrétion conseillée', img:'av_cimes|a03_banquet', combat:'av_collier', paie:250, fouille:[0,0], xp:70, niv:3,
     avant:['Une vieille dame des Fonds s’est fait voler le collier de sa mère par un type des Cimes, qui le garde sur sa terrasse comme un trophée.', 'Les vigiles des Cimes ne rigolent pas. Mais ils ne regardent pas toujours au bon endroit.']},
   // 19/12 · niveaux 4 à 11 : chaque niveau apporte ses boulots (Flo : « au niveau 4 et 5, rien de nouveau »)
   {id:'caisses', titre:"Les caisses de Sila", s:"Ses livraisons disparaissent à la fonderie · les récupérer", img:'mt01_entrepot|m01_sila', combat:'av_caisses', paie:280, fouille:[30,70], xp:70, niv:4,
@@ -4234,7 +4234,7 @@ async function croute() {
   decor('av_ozi|m01_marche_couvert'); hud('<b>Le poteau d’Ozi</b>');
   const nB = niveauAv(), LB = rotListe('bo', BOULOTS.filter(b => TEST || nB >= (b.niv || 1)), 0, b => SAVE.drap['b_' + b.id] > 0), sB = TEST ? null : BOULOTS.filter(b => nB < (b.niv || 1)).sort((a, b) => a.niv - b.niv)[0];
   const sand = (SAVE.conso || {}).sandwich || 0, ozJ = (SAVE.ozS && SAVE.ozS.j === (SAVE.jour || 1)) ? SAVE.ozS.n : 0;
-  const k = await choisir('Les papiers punaisés · niveau ' + nB + (sB ? ' · d’autres boulots au niveau ' + sB.niv : ''), LB.map(b => ({t:b.titre + ' · ₵' + (b.__fini ? Math.round(b.paie / 2) : b.paie), s:b.s, fini:b.__fini})).concat([{t:'Un sandwich d’Ozi · ₵8', s:'+' + Math.round(6 * [1.5, 1, .7][diffJeu()]) + ' PV · tu en as ' + sand + ' · ' + (2 - ozJ > 0 ? 'encore ' + (2 - ozJ) + ' aujourd’hui' : 'plus rien aujourd’hui, reviens demain'), off:SAVE.credits < 8 || ozJ >= 2}, {t:'Pas ce soir', s:LB.some(b => !b.__fini) ? '' : 'Tout est fait : de nouveaux boulots arrivent au niveau suivant'}]));
+  const k = await choisir('Les papiers punaisés · niveau ' + nB + (sB ? ' · d’autres boulots au niveau ' + sB.niv : ''), LB.map(b => ({t:b.titre + ' · ₵' + (b.__fini ? Math.round(b.paie / 2) : b.paie), s:b.s, fini:b.__fini})).concat([{t:'Un sandwich d’Ozi · ₵8', s:'+' + Math.round(6 * [1.5, 1, .7][diffJeu()]) + ' PV · tu en as ' + sand + ' · ' + (2 - ozJ > 0 ? 'encore ' + (2 - ozJ) + ' aujourd’hui' : 'plus rien aujourd’hui, reviens demain'), off:SAVE.credits < 8 || ozJ >= 2}, {t:'Pas ce soir', s:LB.some(b => !b.__fini) ? '' : 'Tout est fait : de nouveaux boulots arrivent au niveau suivant · en attendant, refaire un boulot rapporte un tiers de l’XP'}]));
   if (k === LB.length) { SAVE.credits -= 8; SAVE.conso.sandwich = sand + 1; SAVE.ozS = {j:SAVE.jour || 1, n:ozJ + 1}; sauver(); $('cr').textContent = SAVE.credits + ' ₵'; toast('Un sandwich de plus · −8 ₵'); await attendre(800); return croute(); }
   if (k > LB.length) return entrerPlanque(false);
   const b = LB[k];
@@ -4251,11 +4251,13 @@ async function croute() {
   const parle = SAVE.av.profil === 'parleur' ? 1.2 : 1;
   const f = b.fouille[1] ? Math.round(b.fouille[0] + Math.random() * (b.fouille[1] - b.fouille[0])) : 0;
   const total = Math.round(b.paie * parle * (b.__fini ? .5 : 1)) + f, niv = niveauAv();
-  const ecart = Math.max(0, niv - (b.niv || 1)), gx = b.__fini ? 0 : Math.max(Math.round(b.xp * .25), Math.round(b.xp * (1 - .25 * ecart)));
+  // 20/12 (Flo) : plus jamais bloqué à quelques XP du niveau suivant
+  const rien = !BOULOTS.some(x => niv >= (x.niv || 1) && !(SAVE.drap['b_' + x.id] > 0));
+  const ecart = Math.max(0, niv - (b.niv || 1)), gx = b.__fini ? (rien ? Math.round(b.xp / 3) : 0) : Math.max(Math.round(b.xp * .25), Math.round(b.xp * (1 - .25 * ecart)));
   SAVE.credits += total; SAVE.xp = (SAVE.xp || 0) + gx; SAVE.rue = (SAVE.rue || 0) + 1;
   SAVE.drap['b_' + b.id] = (SAVE.drap['b_' + b.id] || 0) + 1; if (!b.__fini) rotFait('bo', b.id); sauver(); $('cr').textContent = SAVE.credits + ' ₵';
   if (f) await narr(['Tu vides leurs poches : ' + f + ' crédits, un briquet et une photo de chien.']);
-  toast('+' + total + ' ₵' + (b.__fini ? ' (déjà fait : demi-paie, sans XP)' : ' · +' + gx + ' XP' + (gx < b.xp ? ' (boulot trop facile pour toi)' : '')) + ' · réputation de la rue +1'); await attendre(2200);
+  toast('+' + total + ' ₵' + (b.__fini ? (gx ? ' · +' + gx + ' XP (déjà fait : demi-paie, un tiers de l’XP)' : ' (déjà fait : demi-paie, sans XP)') : ' · +' + gx + ' XP' + (gx < b.xp ? ' (boulot trop facile pour toi)' : '')) + ' · réputation de la rue +1'); await attendre(2200);
   await passerJours(1);
   if (niveauAv() > niv) { majAvatar(); const nn = niveauAv();
     await carton('Niveau ' + nn, '+3 PV en combat' + (nn % 2 ? ' · meilleure visée' : ''), 2400); }
