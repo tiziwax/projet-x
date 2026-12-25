@@ -414,6 +414,19 @@ const tuileOuverte = k => { const T = TUILES_AV.find(x => x.k === k); return TES
 const bgImgs = n => String(n).split('|').map(x => 'url(' + IMG(x) + ')').join(', ');
 // ce qui s'ouvre entre deux niveaux (pour « Du nouveau » et le « prochain déblocage » de la fiche)
 const plur = (n, a, b) => n > 1 ? n + ' ' + (b || a + 's') : (/^(arme|protection|console|rumeur|trousse)/.test(a) ? 'une ' : 'un ') + a;
+// 25/12 (Flo) : l'avantage de chaque profil monte d'un cran au niveau 5 puis au niveau 10
+const AVANTAGES = {
+  tank:['Increvable : une fois par combat, quand il tombe, il se relève à 10 PV.', 'Increvable : il se relève maintenant à 25 PV.', 'Rempart : les 2 premiers tirs qu’il reçoit dans chaque combat lui font moitié moins mal.'],
+  cerveau:['Coupe-circuit : une fois par combat, il grille l’arme d’un ennemi à 7 cases ou moins (plus de tir pendant 2 tours).', 'Coupe-circuit 2 fois par combat.', 'Prise de contrôle : il retourne une tourelle ou un drone ennemi, qui tire sur les siens pendant 2 tours.'],
+  tireur:['+15 % pour toucher, et Double détente : 2 tirs par tour au pistolet (le 2e à −10 %).', 'Double détente avec toutes les armes.', 'Riposte : quand un ennemi le rate, il lui renvoie aussitôt un tir gratuit.'],
+  ombre:['Il égorge d’un coup, sans un bruit, un ennemi qui ne l’a pas vu.', 'Il égorge même un garde en alerte, s’il arrive dans son dos.', 'Disparu : après un égorgement, les ennemis perdent sa trace pendant un tour.'],
+  sniper:['Tir posé : s’il n’a pas bougé de son tour, +25 % et dégâts ×1,5, et encore ×2 sur un ennemi qui ne l’a pas vu.', 'Le tir posé traverse les petits couverts.', 'Tir parfait : un tir posé sur un ennemi qui ne l’a pas vu le tue d’un coup.']};
+const crantAv = n => n >= 10 ? 3 : n >= 5 ? 2 : 1;
+function avantageHtml() {
+  const A = SAVE.av && AVANTAGES[SAVE.av.profil]; if (!A) return '';
+  const c = crantAv(niveauAv()), lab = ['Niveau 1', 'Niveau 5', 'Niveau 10'];
+  return '<h3>Ton avantage</h3><div class="talent">' + A.slice(0, c).map((t, i) => '<b>' + lab[i] + ' ·</b> ' + t).join('<br>') + (c < 3 ? '<br><span style="opacity:.55"><b>Au ' + lab[c].toLowerCase() + ' ·</b> ' + A[c] + '</span>' : '') + '</div>';
+}
 function deblocages(a, b) {
   const dans = x => (x.niv || 1) > a && (x.niv || 1) <= b, L = [];
   TUILES_AV.filter(t => t.niv && dans(t)).forEach(t => L.push('« ' + t.t + ' »'));
@@ -430,6 +443,9 @@ function deblocages(a, b) {
   if (bo) L.push(plur(bo, 'petit boulot', 'petits boulots'));
   if (ru) L.push(plur(ru, 'rumeur'));
   if (ct) L.push(plur(ct, 'contrat'));
+  const AV = (typeof ACTIF !== 'undefined' && ACTIF === 'avatar' && SAVE && SAVE.av) ? AVANTAGES[SAVE.av.profil] : null;
+  if (AV && a < 5 && b >= 5) L.push('ton avantage monte d’un cran : ' + AV[1]);
+  if (AV && a < 10 && b >= 10) L.push('ton avantage monte d’un cran : ' + AV[2]);
   return L;
 }
 function prochainDeblocage() { const n = niveauAv(); for (let m = n + 1; m <= 20; m++) { const L = deblocages(n, m); if (L.length) return {niv:m, L}; } return null; }
@@ -747,7 +763,7 @@ function majAvatar() {
 function armesAv() { const P = PROFILS[SAVE.av.profil], V = SAVE.vendus || [], L = P.armes.filter(g => !V.includes(g)); ARMES_AV.forEach(a => { if (SAVE.equip[a.k] && !L.includes(a.gun)) L.push(a.gun); }); const val = g => { const a = ARMES_AV.find(x => x.gun === g); return a ? a.prix : 0; }; return L.sort((a, b) => val(b) - val(a)); }
 function statsCombatAv() {
   const P = PROFILS[SAVE.av.profil], n = niveauAv(), c = Object.assign({}, P.cb);
-  c.nm = SAVE.av.nom.toUpperCase().slice(0, 14); c.perk = SAVE.av.profil; c.hp += 3 * (n - 1); c.tir += Math.floor((n - 1) / 2);
+  c.nm = SAVE.av.nom.toUpperCase().slice(0, 14); c.perk = SAVE.av.profil; c.pr = crantAv(n); c.hp += 3 * (n - 1); c.tir += Math.floor((n - 1) / 2);
   c.arm += SAVE.equip.casque2 ? 2 : SAVE.equip.casque1 ? 1 : 0;
   c.gun = armesAv()[0];
   const pr = protAv(); if (pr) { c.arm += pr.arm; c.hp += pr.hp || 0; c.pm += pr.pm || 0; }
@@ -1076,6 +1092,7 @@ function fiche() {
   <h3>Caractéristiques</h3><div class="carac">${M.carac.map(([n, v]) => `<div><b>${v}</b><span>${n}</span></div>`).join('')}</div>
   <h3>Compétences</h3><div class="comp">${M.comp.map(([n, v]) => `<div><span>${n}</span><b>${v}</b></div>`).join('')}</div>
   <h3>Talent</h3><div class="talent"><b>${M.talent[0]}.</b> ${M.talent[1]}</div>
+  ${ACTIF === 'avatar' ? avantageHtml() : ''}
   ${conso().length ? '<h3>' + (ACTIF === 'avatar' ? 'Ton sac de soins' : 'Consommables') + '</h3><div class="inv">' + conso().map(a => `<button class="obj" data-c="${a.k}" style="background-image:url(${IMG('shop_' + a.k)})"><i>×${SAVE.conso[a.k]}</i><span>${a.nom}</span></button>`).join('') + '</div>' : (ACTIF === 'avatar' ? '<h3>Ton sac de soins</h3><p style="font:13px Georgia,serif;color:#9a8f80">Rien dans le sac. Ozi vend des sandwichs, Sila de quoi manger et se soigner.</p>' : '')}
   ${ACTIF === 'avatar' && Object.keys(SAVE.butin || {}).length ? '<h3>Bricoles à revendre</h3><div class="comp">' + Object.keys(SAVE.butin).map(k => { const b = butinInfo(k); return `<div><span>${b.ic || ''} ${b.nom}</span><b>×${SAVE.butin[k]} · ${b.prix} ₵</b></div>`; }).join('') + '</div>' : ''}
   ${ACTIF !== 'avatar' && BOUTIQUE.some(a => SAVE.equip[a.k]) ? '<h3>Matériel acheté</h3><div class="comp">' + BOUTIQUE.filter(a => SAVE.equip[a.k]).map(a => `<div><span>${a.nom}</span><b>${a.arm ? '+' + a.arm : '✓'}</b></div>`).join('') + '</div>' : ''}

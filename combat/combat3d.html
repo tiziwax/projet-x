@@ -3107,7 +3107,7 @@ const hitP=(c,d)=>Math.min(.95,(Math.atan(.3/Math.max(d,.5))*180/Math.PI)/c);
 const COVMAL_L=.15,COVMAL_H=.25;function covMal(tx,tz,f){const c=coverAt(tx,tz,f);return c?(LOW.has(tile(c.x,c.z))?COVMAL_L:COVMAL_H):0}
 /* 19/12 difficulté (choisie dans le jeu, lue ici) : Facile / Normal / Difficile */
 const PXD=(()=>{try{const v=localStorage.getItem("px_diff");return v==null?1:Math.max(0,Math.min(2,+v||0))}catch(e){return 1}})(),DK=[{ehp:.7,edm:.75,eac:-.08,soin:1.5,php:1.3,vr:-1},{ehp:1,edm:1,eac:0,soin:1,php:1,vr:0},{ehp:1.3,edm:1.25,eac:.07,soin:.7,php:1,vr:1}][PXD];
-const DARKMAL=.2,chance=(u,t)=>{let p=hitP(coneFor(u,t),dst(u,t));if(u.perk==="tireur")p=Math.min(.95,p+.15);if(u.perk==="tireur"&&(u.ddn||0)>=2)p=Math.max(.05,p-.10);if(u.perk==="sniper"&&!u.mvd)p=Math.min(.95,p+.25);if(u.fac==="e"&&DK.eac)p=Math.max(.05,Math.min(.95,p+DK.eac));{const m=covMal(t.x,t.z,u);if(m)p=Math.max(.05,p-m)}const L=line(u,t);if(L&&L.lean)p=Math.max(.05,p-LEANMAL);if(G.lit&&!u.nv&&!isLit(t))p=Math.max(.05,p-DARKMAL);if(G.m.cold&&!warmAt(u))p=Math.max(.05,p-COLDMAL);if(G.crowd&&G.crowd.size&&crowdBetween(u,t))p=Math.max(.05,p-CROWDMAL);return p};
+const DARKMAL=.2,chance=(u,t)=>{let p=hitP(coneFor(u,t),dst(u,t));if(u.perk==="tireur")p=Math.min(.95,p+.15);if(u.perk==="tireur"&&(u.ddn||0)>=2)p=Math.max(.05,p-.10);if(u.perk==="sniper"&&!u.mvd)p=Math.min(.95,p+.25);if(u.fac==="e"&&DK.eac)p=Math.max(.05,Math.min(.95,p+DK.eac));{const m=covMal(t.x,t.z,u);if(m&&!(u.perk==="sniper"&&(u.pr||1)>=2&&!u.mvd&&m===COVMAL_L))p=Math.max(.05,p-m)}const L=line(u,t);if(L&&L.lean)p=Math.max(.05,p-LEANMAL);if(G.lit&&!u.nv&&!isLit(t))p=Math.max(.05,p-DARKMAL);if(G.m.cold&&!warmAt(u))p=Math.max(.05,p-COLDMAL);if(G.crowd&&G.crowd.size&&crowdBetween(u,t))p=Math.max(.05,p-CROWDMAL);return p};
 const dmgCalc=(dm,cov,arm)=>Math.max(1,Math.round(dm*(cov?.5:1))-arm);
 const adjacent=(a,b)=>{const[ax,az]=cellOf(a),[bx,bz]=cellOf(b);return Math.abs(ax-bx)<=1&&Math.abs(az-bz)<=1};
 const meleeP=(u,t)=>Math.max(10,Math.min(95,60+5*(u.mel-(t.fac==="p"?t.esq+t.rf:t.def))+MEL[u.mw].mod))/100;
@@ -3397,8 +3397,11 @@ function shootOne(u,t){if(GUN[u.gun].sil&&u.fac==="p"&&t.fac==="e"&&!t.al&&!t.tu
    else{const k=G.crowd&&G.crowd.size&&crowdBetween(u,t);if(k&&rnd()<.3){G.rep-=1;const[px,pz]=k.split(",").map(Number);G.fx.push({t:"float",x:px+.5,z:pz+.5,txt:"PASSANT TOUCHÉ · réputation −1",col:"#ff6ad5"})}}}}
  G.fx.push({t:"muzzle",u,g:u.gun});G.hold=Math.max(G.hold,.25);
  if(hits&&G.cmp)t._kb=u;
+ if(!hits&&t.fac==="p"&&t.perk==="tireur"&&(t.pr||1)>=3&&u.fac==="e"&&alive(t)&&!t.down&&alive(u)&&t.gun&&GUN[t.gun]&&t.ripT!==G.TN&&dst(t,u)<=GUN[t.gun].r&&line(t,u)){t.ripT=G.TN;setTimeout(()=>{if(alive(t)&&alive(u)&&!G.over){fl(t,"RIPOSTE","#ffd27a");startBurst(t,u)}},380)}
  if(!hits)return;if(!alive(t))return;
+ if(u.perk==="sniper"&&(u.pr||1)>=3&&!u.mvd&&t.fac==="e"&&!t.al&&!t.boss&&!t.tur){fl(t,"TIR PARFAIT","#ffd27a");hurt(t,t.hp+99,false,u);return}
  let cv=coverAt(t.x,t.z,u);if(cv&&perchH(u.x,u.z)>=1&&LOW.has(tile(cv.x,cv.z)))cv=null;
+ if(cv&&u.perk==="sniper"&&(u.pr||1)>=2&&!u.mvd&&LOW.has(tile(cv.x,cv.z)))cv=null;
  // fusil à pompe à bout portant : le couvert ne protège plus, et le bouclier n'arrête que la moitié des plombs
  if(g.pel&&dst(u,t)<=2.2)cv=null;const cov=!!cv;
  if(t.sh>0){t.sh--;G.fx.push({t:"shield",u:t});fl(t,"▣ BOUCLIER","#3aa0ff");if(!g.pel)return;hits=Math.floor(hits/2);if(!hits)return}
@@ -3408,7 +3411,10 @@ function shootOne(u,t){if(GUN[u.gun].sil&&u.fac==="p"&&t.fac==="e"&&!t.al&&!t.tu
  hurt(t,tot,cov,u);
  if(g.pel&&hits>=3&&dst(u,t)<=2.2&&alive(t))shove(u,t)}
 function chip(x,z){const c=tile(x,z);if(!"cotr=".includes(c))return;const k=x+","+z;G.chp[k]=(G.chp[k]===undefined?3:G.chp[k])-1;if(G.chp[k]<=0){setTile(x,z,".");G.fx.push({t:"boom",x:x+.5,z:z+.5,small:1});G.fx.push({t:"float",x:x+.5,z:z+.5,txt:"LE COUVERT CÈDE",col:"#ffb020"})}}
-function hurt(t,dm,cov,src){if(t.fac==="p"&&DK.edm!==1&&dm>0)dm=Math.max(1,Math.round(dm*DK.edm));t.hp-=dm;if(t.hp<=0&&t.fac==="p"&&t.perk==="tank"&&!t.increv){t.increv=1;t.hp=10;G.fx.push({t:"banner",txt:t.nm+" EST INCREVABLE : IL SE RELÈVE À 10 PV"});fl(t,"INCREVABLE","#ffd27a")}G.fx.push({t:"hurt",u:t});fl(t,(cov?"◈ ":"")+"−"+dm,cov?"#19e6ff":"#ff5a5a");
+function hurt(t,dm,cov,src){if(t.fac==="p"&&DK.edm!==1&&dm>0)dm=Math.max(1,Math.round(dm*DK.edm));
+ /* 25/12 · les avantages montent d'un cran aux niveaux 5 et 10 (t.pr = 1, 2 ou 3) */
+ if(t.fac==="p"&&t.perk==="tank"&&(t.pr||1)>=3&&dm>0&&src&&(t.rp||0)<2){dm=Math.max(1,Math.ceil(dm/2));t.rp=(t.rp||0)+1;fl(t,"REMPART · DÉGÂTS ÷ 2","#ffd27a")}
+ t.hp-=dm;if(t.hp<=0&&t.fac==="p"&&t.perk==="tank"&&!t.increv){const rv=Math.min(t.max||99,(t.pr||1)>=2?25:10);t.increv=1;t.hp=rv;G.fx.push({t:"banner",txt:t.nm+" EST INCREVABLE : IL SE RELÈVE À "+rv+" PV"});fl(t,"INCREVABLE","#ffd27a")}G.fx.push({t:"hurt",u:t});fl(t,(cov?"◈ ":"")+"−"+dm,cov?"#19e6ff":"#ff5a5a");
  if(t.fac!=="p"&&src){wake(t,src)}
  if(t.hp<=0){if(G.zk&&t.zek&&src&&src.fac==="p")zkBlood();t.hp=0;t.path=[];t.burst=0;t.guard=0;if(t.fac==="p"){t.down=1;fl(t,"À TERRE","#ff4f6a")}else{t.dead=1;if(t.fac==="c"&&src&&src.fac==="p"){G.rep-=2;fl(t,"CIVIL TUÉ · réputation −2","#ff6ad5")}if(t.fac!=="c"&&!t.tur&&!t.ally)try{butin(t)}catch(e){}if(t.boss){G.U.forEach(o=>{if(o.fac===t.fac&&!o.dead&&o.type==="g")o.beh="lache"});G.fx.push({t:"banner",txt:"LE LIEUTENANT TOMBE : SES HOMMES PANIQUENT"})}}G.fx.push({t:"die",u:t})}}
 // ---- 19/12 · BUTIN : chaque ennemi abattu lâche un petit quelque chose (clopes, bijoux, montres, crédits, parfois son arme).
@@ -3433,8 +3439,9 @@ function fallRisk(a,t){const[tx,tz]=cellOf(t),[ax,az]=cellOf(a);const dx=Math.si
 function shove(a,t){const[tx,tz]=cellOf(t),[ax,az]=cellOf(a);const dx=Math.sign(tx-ax),dz=Math.sign(tz-az),bx=tx+dx,bz=tz+dz,bt=tile(bx,bz);if(bt!=="_"&&bt!=="*")return;const melt=bt==="*",msg=melt?"DANS LA COULÉE !":"CHUTE !";
  t.x=bx+.5;t.z=bz+.5;t.path=[];t.hp=0;G.fx.push({t:"fall",u:t,melt});if(t.fac==="p"){t.down=1;t.fell=1;fl(t,msg,"#ff4f6a")}else{t.dead=1;fl(t,msg,"#ffb020")}G.fx.push({t:"die",u:t})}
 function strike(u,t){if(G.zk)zkFire();u.face=Math.atan2(t.x-u.x,t.z-u.z);u.pend={t,at:.22};G.fx.push({t:"lunge",u,tg:t})}
-function egorgeable(u,t){return u&&u.perk==="ombre"&&t&&t.fac==="e"&&!t.al&&!t.tur&&!t.boss&&alive(t)}
-function resolveStrike(u,t){if(!alive(t))return;G.fx.push({t:"slash",u,tg:t});if(egorgeable(u,t)){fl(t,"ÉGORGÉ · PAS UN BRUIT","#c9b8ff");hurt(t,t.hp+99,false,u);return}if(rnd()<meleeP(u,t)){hurt(t,meleeDmg(u,t),false,u);if(alive(t))shove(u,t)}else fl(t,"ESQUIVÉ","#aab4c8");if(t.fac!=="p")wake(t,u)}
+function dansLeDos(u,t){const f=t.face||0,fx=Math.sin(f),fz=Math.cos(f),dx=u.x-t.x,dz=u.z-t.z,l=Math.hypot(dx,dz)||1;return (fx*dx+fz*dz)/l<-.34}
+function egorgeable(u,t){return u&&u.perk==="ombre"&&t&&t.fac==="e"&&(!t.al||((u.pr||1)>=2&&dansLeDos(u,t)))&&!t.tur&&t.md!=="turret"&&t.md!=="drone"&&!t.boss&&alive(t)}
+function resolveStrike(u,t){if(!alive(t))return;G.fx.push({t:"slash",u,tg:t});if(egorgeable(u,t)){fl(t,"ÉGORGÉ · PAS UN BRUIT","#c9b8ff");hurt(t,t.hp+99,false,u);if((u.pr||1)>=3){u.cache=G.TN;fl(u,"DISPARU · ILS PERDENT TA TRACE","#c9b8ff")}return}if(rnd()<meleeP(u,t)){hurt(t,meleeDmg(u,t),false,u);if(alive(t))shove(u,t)}else fl(t,"ESQUIVÉ","#aab4c8");if(t.fac!=="p")wake(t,u)}
 // ---- visibilité et brouillard
 let visT=0;
 function updVis(force){for(const e of G.U){if(e.fac==="p")continue;const was=e.vs;e.vs=G.plans||e.ally||e.off||(e.scan>=G.TN)||G.P3.some(p=>alive(p)&&seen(p,e));if(e.vs)e.seenOnce=1}
@@ -3492,8 +3499,9 @@ function enemyStep(e){
  e.stage=9;if(e.ronde&&!e.al&&!e.ally){for(const p of P)if(gardeVoit(e,p)){gardeCheck(p);break}if(!e.al)return} // un garde en ronde ne tire que s'il t'a vu dans son cône
  const adj=P.filter(p=>adjacent(e,p));
  if(adj.length&&MEL[e.mw].dmg>0){strike(e,adj[0]);e.al=1;return}
+ if(e.ret&&e.ret>=G.TN){const V=G.U.filter(o=>o!==e&&o.fac==="e"&&alive(o)&&!o.tur&&o.md!=="turret"&&dst(e,o)<=GUN[e.gun].r&&line(e,o)).sort((a,b)=>dst(e,a)-dst(e,b));if(V.length)startBurst(e,V[0]);return}
  if(!e.gun||(e.jam&&e.jam>=G.TN))return;
- const w=GUN[e.gun],T2=P.filter(p=>dst(e,p)<=w.r&&line(e,p)&&(e.al||e.ally||seen(e,p))).map(p=>{const cv=coverAt(p.x,p.z,e),esp=chance(e,p)*Math.max(1,w.dmg*(cv?.5:1)-(p.arm||0))*w.b;return{p,v:esp*(esp>=p.hp?2.2:1)+1.2*(1-p.hp/p.max)+(p.down?-50:0)}}).sort((a,b)=>b.v-a.v);
+ const w=GUN[e.gun],T2=P.filter(p=>!(p.cache>=G.TN)&&dst(e,p)<=w.r&&line(e,p)&&(e.al||e.ally||seen(e,p))).map(p=>{const cv=coverAt(p.x,p.z,e),esp=chance(e,p)*Math.max(1,w.dmg*(cv?.5:1)-(p.arm||0))*w.b;return{p,v:esp*(esp>=p.hp?2.2:1)+1.2*(1-p.hp/p.max)+(p.down?-50:0)}}).sort((a,b)=>b.v-a.v);
  if(T2.length){if(!e.ally)e.al=1;startBurst(e,T2[0].p)}}
 function checkGuards(e){if(e.fac==="p"||e.fac==="c"||e.ally||e.dead)return;for(const p of G.P3){if(!p.guard||!alive(p))continue;const d=dst(p,e);if(d>sight(p,e)||!line(p,e))continue;
   // 19/12 · en guet, le perso prend tout seul l'arme qui porte jusqu'à l'ennemi (fusil à pompe trop court → pistolet ou fusil)
@@ -11909,7 +11917,7 @@ function frameSel(u){if(!u||!V.frameTo){V.focus(u.x,u.z);return}const r=u.gun&&G
 // ---- proposition puis confirmation (deuxième toucher OU bouton VALIDER)
 function propose(key,html,fn,extra){if(G.PV&&G.PV.key===key){runPV();needR=1;ui();return}const s=G.sel,sv=(extra&&extra.secu)||0,dv=s&&s.hack?diveProg(key,html):null;if(dv){const b=diveBloc(s,key,sv);if(b){G.PV=null;say(b);needR=1;ui();return}}G.PV=Object.assign({key,fn,dive:dv,du:s,cell:G.tapXZ},extra||{});say(html+(extra&&extra.alt?" "+extra.alt:"")+(dv?diveInfo(dv,sv):"")+"<br><span style='color:#7affc8'>Touche encore, ou appuie sur VALIDER.</span>");needR=1;ui();sfx("ui")}
 /* 19/12 · DOUBLE DÉTENTE du Tireur : après son 1er tir au pistolet, il garde son action pour un 2e tir (à −10 %) */
-function act(u){if(u&&u.perk==="tireur"&&u.fac==="p"&&u.ddn===1&&!u.dd2&&G.phase==="p"&&u.gun&&GUN[u.gun]&&/pistolet|revolver/i.test(GUN[u.gun].n)){u.dd2=1;G.UNDO=null;needR=1;G.fx.push({t:"float",u,x:u.x,z:u.z-.3,txt:"DOUBLE DÉTENTE : ENCORE UN TIR",col:"#ffd27a"});ui();return}u.act=0;G.UNDO=null;needR=1;ui()}
+function act(u){if(u&&u.perk==="tireur"&&u.fac==="p"&&u.ddn===1&&!u.dd2&&G.phase==="p"&&u.gun&&GUN[u.gun]&&((u.pr||1)>=2||/pistolet|revolver/i.test(GUN[u.gun].n))){u.dd2=1;G.UNDO=null;needR=1;G.fx.push({t:"float",u,x:u.x,z:u.z-.3,txt:"DOUBLE DÉTENTE : ENCORE UN TIR",col:"#ffd27a"});ui();return}u.act=0;G.UNDO=null;needR=1;ui()}
 
 // ---- 12/12 · PIRATER = PLONGER : la vraie console de plongée s'ouvre par-dessus le combat
 // Chaque obstacle se pirate toujours avec le même programme (docs\00_guide\PLAN_CONTRATS_V1.md, section 3).
@@ -12165,8 +12173,11 @@ function camTap(c){const sel=G.sel;if(c.dead){say("Caméra détruite.");return 1
  if(!lineP(sel,{x:c.x,z:c.z})){say("Pas de ligne de tir vers cette caméra.");return 1}
  const p=Math.round(camChance(sel,c)*100);const nt=G.tirNote||"";G.tirNote="";propose("cam"+c.id,nt+"<b>Tirer sur la caméra</b> : "+p+" % de la détruire. Détruite, elle ne voit plus rien. Le coup de feu peut alerter les gardes proches.",()=>{shootCam(sel,c);act(sel)},{camPv:c});return 1}
 // 19/12 · le Cerveau : « Coupe-circuit », une fois par combat, l'arme d'un ennemi grille (il ne tire plus pendant 2 tours)
-function cerveauAlt(s,u){return s&&s.perk==="cerveau"&&!s.coupe&&u.gun&&!u.tur&&dst(s,u)<=7?"<button class='alt' onclick='griller("+u.id+")'>GRILLER SON ARME (1 FOIS)</button>":""}
-function griller(id){const u=G&&G.U.find(k=>k.id===id),s=G&&G.sel;if(!u||!s||!s.act||s.coupe||G.phase!=="p"||busy())return;G.PV=null;s.coupe=1;u.jam=G.TN+1;fl(u,"ARME GRILLÉE · 2 TOURS","#19e6ff");fl(s,"COUPE-CIRCUIT","#19e6ff");act(s);needR=1;say("<b>"+u.nm+"</b> : son arme crache des étincelles. Il ne pourra plus tirer pendant 2 tours.")}
+const coupeMax=s=>(s.pr||1)>=2?2:1;
+function retournable(s,u){return s&&s.perk==="cerveau"&&(s.pr||1)>=3&&!s.retU&&u&&u.fac==="e"&&alive(u)&&(u.tur||u.md==="turret"||u.md==="drone")&&u.gun&&dst(s,u)<=7}
+function cerveauAlt(s,u){if(retournable(s,u))return "<button class='alt' onclick='retourner("+u.id+")'>RETOURNER "+(u.md==="drone"?"LE DRONE":"LA TOURELLE")+" (1 FOIS)</button>";const r=coupeMax(s||{})-((s&&s.coupe)||0);return s&&s.perk==="cerveau"&&r>0&&u.gun&&!u.tur&&dst(s,u)<=7?"<button class='alt' onclick='griller("+u.id+")'>GRILLER SON ARME ("+r+" FOIS)</button>":""}
+function retourner(id){const u=G&&G.U.find(k=>k.id===id),s=G&&G.sel;if(!u||!s||!s.act||!retournable(s,u)||G.phase!=="p"||busy())return;G.PV=null;s.retU=1;u.ret=G.TN+1;fl(u,"PIRATÉ · IL TIRE SUR LES SIENS","#19e6ff");fl(s,"PRISE DE CONTRÔLE","#19e6ff");act(s);needR=1;say("<b>"+u.nm+"</b> change de camp : pendant 2 tours, il tire sur ses anciens copains.")}
+function griller(id){const u=G&&G.U.find(k=>k.id===id),s=G&&G.sel;if(!u||!s||!s.act||(s.coupe||0)>=coupeMax(s)||G.phase!=="p"||busy())return;G.PV=null;s.coupe=(s.coupe||0)+1;u.jam=G.TN+1;fl(u,"ARME GRILLÉE · 2 TOURS","#19e6ff");fl(s,"COUPE-CIRCUIT","#19e6ff");act(s);needR=1;say("<b>"+u.nm+"</b> : son arme crache des étincelles. Il ne pourra plus tirer pendant 2 tours.")}
 function frapperPlutot(id){const u=G&&G.U.find(k=>k.id===id);if(!u||!G.sel)return;G.PV=null;G.frappe=1;try{handle({u,x:Math.floor(u.x),z:Math.floor(u.z)})}finally{G.frappe=0}needR=1}
 function camTirer(id){const c=G&&G.cams.find(k=>k.id===id);if(!c)return;G.PV=null;G.tirCam=1;try{camTap(c)}finally{G.tirCam=0}needR=1}
 function ctForcer(id){const o=G&&G.m.couche&&G.m.couche.obs.find(q=>q.id===id),sel=G.sel;if(!o||!sel)return;const[cx,cz]=ctCell(o);G.PV=null;propose("force:"+o.id,"<b>"+o.nm+"</b> · "+CT_FORCE[o.t],()=>ctEffet(sel,o,"force"),{cellPv:{x:cx,z:cz}})}
