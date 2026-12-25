@@ -404,7 +404,7 @@ const CARTES3D = [
   ['milieu','La galerie marchande · le Milieu',1500], ['ruines','Les Ruines',1500], ['terres','Les Terres mortes',1500], ['cimes','La terrasse Kuroda · les Cimes',1500], ['bunker','La Station oubliée',1500],
   ['immeuble','L’immeuble des salariés',3000], ['quartier','Le quartier entier · les Fonds',3000], ['forge','La fonderie de la Forge',3000],
   ['corpo','La tour corpo (4 étages)',5000], ['nexus','La tour Nexus (4 étages)',5000]];
-const SCEN_BASE = {"rt_metro":"racines","rt_ruines":"ruines","rt_vulkan":"terres","rt_ecorches":"terres","rt_fils":"quartier","rt_nid":"racines","av_epave":"epave","k01":"kowloon","k02":"epave","k05":"vaisseau","k06":"lune","m01c01":"fonds","m02c02":"milieu","m03c03":"racines","m04c04a":"interieur","m05c05":"ruines","m06c06a":"corpo2","m06c06b":"corpo2","y01c01":"fonds","y02c02":"interieur","a01c01":"forge","a02c02":"fonds","a03c03":"cimes","a04c04":"terres","a05c05":"toit","a06c06":"forge","y03c03":"corpo3","y04c04":"milieu","y05c06":"bunker","y07c09":"nexus1","y07c10":"nexus4","av_peage":"fonds","av_colis":"racines","av_dette":"milieu","av_chat":"immeuble","av_toit":"toit","av_pieces":"ruines","av_livreur":"quartier","av_coiffeur":"interieur","av_racket":"fonds","av_collier":"cimes","av_caisses":"forge","av_parieur":"milieu","av_nid":"terres","av_soiree":"recours","av_marchand":"immeuble","av_labo":"bunker","av_flottant":"kowloon","av_toit2":"toit","av_greve":"forge","av_cargo":"vaisseau","av_bureau":"corpo1","av_docks":"port","av_roi":"quartier","cl_taxi1":"milieu","cl_taxi2":"fonds","cl_taxi3":"kowloon","cl_taxi4":"ruines","cl_hall1":"nexus1","cl_hall2":"corpo2","cl_mars1":"corpo2","cl_mars2":"mars","cl_mars3":"mars","m04c04b":"interieur"};
+const SCEN_BASE = {"rt_metro":"racines","rt_ruines":"ruines","rt_vulkan":"terres","rt_ecorches":"terres","rt_fils":"quartier","rt_nid":"racines","av_epave":"epave","k01":"kowloon","k02":"epave","k05":"vaisseau","k06":"lune","m01c01":"fonds","m02c02":"milieu","m03c03":"racines","m04c04a":"interieur","m05c05":"ruines","m06c06a":"corpo2","m06c06b":"corpo2","y01c01":"fonds","y02c02":"interieur","a01c01":"forge","a02c02":"fonds","a03c03":"cimes","a04c04":"terres","a05c05":"toit","a06c06":"forge","y03c03":"corpo3","y04c04":"milieu","y05c06":"bunker","y07c09":"nexus1","y07c10":"nexus4","av_peage":"fonds","av_colis":"racines","av_dette":"milieu","av_chat":"immeuble","av_toit":"toit","av_pieces":"ruines","av_livreur":"quartier","av_coiffeur":"interieur","av_racket":"fonds","av_collier":"cimes","av_caisses":"forge","av_parieur":"milieu","av_nid":"terres","av_soiree":"recours","av_marchand":"immeuble","av_labo":"bunker","av_flottant":"kowloon","av_toit2":"toit","av_greve":"forge","av_cargo":"vaisseau","av_bureau":"corpo1","av_docks":"port","av_roi":"quartier","cl_taxi1":"milieu","cl_taxi2":"fonds","cl_taxi3":"kowloon","cl_taxi4":"ruines","cl_hall1":"nexus1","cl_hall2":"corpo2","cl_mars1":"corpo2","cl_mars2":"mars","cl_mars3":"mars","m04c04b":"interieur","hx_dray":"cimes","hx_tycho":"lune","hx_vulkan":"mars","hx_labo":"europa","hx_matriarche":"europa","hx_finale":"europa"};
 const cartes3d = () => { try { return JSON.parse(localStorage.getItem('px_cartes3d') || '[]'); } catch(e) { return []; } };
 const vue3d = () => { try { return localStorage.getItem('px_vue3d') !== '0'; } catch(e) { return true; } };
 function en3d(id) { const k = String(id).split('&')[0]; return !!SCEN_BASE[k] || CONTRATS.some(c => c.id === k); }   // 12/12 : toutes les cartes en 3D, sans achat (Flo)
@@ -419,7 +419,7 @@ const DEBLOC_AV = [
 const TUILES_AV = [
   {k:'croute', niv:1, t:'Faut bien gagner sa croûte'}, {k:'chezmoi', niv:1, t:'Chez moi'}, {k:'boutiquesAv', niv:2, t:'Les boutiques'},
   {k:'rumeurs', niv:3, t:'Les rumeurs de la rue'}, {k:'contrats', niv:3, t:'Max de risque, max de thunes'},
-  {k:'plongees', si:() => !!SAVE.console, t:'Branché depuis la planque'}, {k:'depannages', si:() => !!SAVE.trousse, t:'Les petits dépannages'}, {k:'routeAv', si:() => !!(SAVE.garage && SAVE.garage.actif), t:'Sur la route'}, {k:'volAv', si:() => volOk(), t:'Dans les airs'}, {k:'fretAv', si:() => !!SAVE.vxOk, t:'Le fret'}, {k:'serieux', niv:12, t:'Les choses sérieuses commencent'}];
+  {k:'plongees', si:() => !!SAVE.console, t:'Branché depuis la planque'}, {k:'depannages', si:() => !!SAVE.trousse, t:'Les petits dépannages'}, {k:'routeAv', si:() => !!(SAVE.garage && SAVE.garage.actif), t:'Sur la route'}, {k:'volAv', si:() => volOk(), t:'Dans les airs'}, {k:'fretAv', si:() => !!SAVE.vxOk, t:'Le fret'}, {k:'serieux', niv:10, t:'Les choses sérieuses commencent'}];
 const tuileOuverte = k => { const T = TUILES_AV.find(x => x.k === k); return TEST || !T || (T.si ? T.si() : niveauAv() >= T.niv); };
 const bgImgs = n => String(n).split('|').map(x => 'url(' + IMG(x) + ')').join(', ');
 // ce qui s'ouvre entre deux niveaux (pour « Du nouveau » et le « prochain déblocage » de la fiche)
@@ -449,7 +449,14 @@ async function choisirProche() {
 const INDICES = {
   vesper: P => 'Le Vesper, le cargo où travaillait ' + P.nom + ', est revenu à Acheron sans personne à bord. Sur la porte du sas : quatre griffures.',
   nom: P => 'Le lendemain de tes questions, ton nom a disparu de tous les registres d’Acheron. Quelqu’un avait le pouvoir de le faire.',
-  marque: P => 'Dans une ruelle des Fonds, un homme mort, les implants arrachés. Au-dessus de lui, les mêmes quatre griffures.'};
+  marque: P => 'Dans une ruelle des Fonds, un homme mort, les implants arrachés. Au-dessus de lui, les mêmes quatre griffures.',
+  dray: P => 'L’ordre d’effacer ton nom porte une signature : Cassian Dray, le patron de Thalassa, la compagnie du Vesper. Il vit aux Cimes et ne sort jamais sans Cerbère.',
+  tycho: P => 'Dans le terminal de Dray : avant Europa, le Vesper a fait escale aux chantiers de Tycho, sur la Lune.',
+  epave: P => 'L’épave du Cimetière était un cargo de Thalassa. Dernier voyage : Europa, il y a trente ans. Équipage disparu, quatre griffures sur la porte du hangar.',
+  cages: P => 'À Tycho, cent douze cages sont parties vides vers Europa et revenues pleines. Destination finale : la raffinerie Vulkan, sur Mars.',
+  rachis: P => 'Le Rachis : une larve qui s’enroule autour de la colonne et sort par la nuque. L’équipage du Vesper transportait les larves dans son propre corps. Le mort de la ruelle était un hôte.',
+  gouffre: P => P.nom + ' est vivant' + (P.f ? 'e' : '') + ' : en incubation, transféré' + (P.f ? 'e' : '') + ' au Gouffre, sur Europa.',
+  fin: P => { const F = SAVE.fin || {}, e = P.f ? 'e' : ''; return ({reveler:'Tu as tout révélé. Thalassa est tombée, et ton nom est revenu avec la vérité.', venger:'Tu t’es vengé. Dray n’a jamais quitté Europa. Ton nom, lui, n’existe toujours pas.', fortune:'Tu as repris ton nom et ta fortune. Le Gouffre, lui, continue.'}[F.choix] || 'L’histoire est finie.') + ' ' + (SAVE.procheSauve ? P.nom + ' est à bord avec toi.' : P.nom + ' n’est pas revenu' + e + '.'); }};
 const indicesAv = () => (SAVE.indices || []).filter(k => INDICES[k]);
 function indiceAjout(k) { SAVE.indices = SAVE.indices || []; if (SAVE.indices.includes(k)) return false; SAVE.indices.push(k); sauver(); return true; }
 // les trois rêves : le premier se voit (les Cimes), le deuxième ouvre l'espace (le vaisseau), le troisième finit l'histoire
@@ -548,7 +555,7 @@ function pageReves() {
   const nl = A.l.filter(k => ATLAS_LIEUX.some(x => x[0] === k)).length, ng = A.l.filter(k => ATLAS_GRANDES.some(x => x[0] === k)).length;
   f.innerHTML = '<button class="fermer" data-x>FERMER ✕</button><div class="tete"><div><h2>Mes rêves</h2><div class="sous">' + (cur < 3 ? 'En ce moment : ' + REVES[cur].t : 'Tous tes rêves sont accomplis.') + '</div></div></div>' +
     REVES.map((r, i) => carte(i)).join('') +
-    '<h3>Ce que tu sais</h3>' + indicesAv().map(k => '<div class="indice">' + INDICES[k](P) + '</div>').join('') + '<div class="indice" style="opacity:.5;font-style:italic">D’autres réponses t’attendent plus haut.</div>' +
+    '<h3>Ce que tu sais</h3>' + indicesAv().map(k => '<div class="indice">' + INDICES[k](P) + '</div>').join('') + (SAVE.fin ? '' : '<div class="indice" style="opacity:.5;font-style:italic">D’autres réponses t’attendent plus haut.</div>') +
     '<h3>L’Atlas · ' + A.pct + ' %</h3>' +
     '<div class="atlc">Les lieux <b>' + nl + ' / ' + ATLAS_LIEUX.length + '</b></div>' + puces(ATLAS_LIEUX, A.l) +
     '<div class="atlc">Les grandes cartes <b>' + ng + ' / ' + ATLAS_GRANDES.length + '</b></div>' + puces(ATLAS_GRANDES, A.l) +
@@ -832,7 +839,11 @@ const CHAPITRES = {
   alex: [['Prologue', () => prologueAlex(), []], ['Mission 1 · L’atelier', () => mission1Alex(), ['a00']], ['Mission 2 · Les marges', () => mission2Alex(), ['a00','am01']],
     ['Mission 3 · Le verdict', () => mission3Alex(), ['a00','am01','am02']], ['Mission 4 · L’exil', () => mission4Alex(), ['a00','am01','am02','am03']],
     ['Mission 5 · La panne', () => mission5Alex(), ['a00','am01','am02','am03','am04']], ['Mission 6 · L’assemblée', () => mission6Alex(), ['a00','am01','am02','am03','am04','am05']]],
-  avatar: [['Création du personnage', () => { delete SAVE.av; SAVE.cree = false; return creationAvatar(); }, []], ['Prologue · Le carton', () => prologueAvatar(), ['cree']], ['Ton histoire · le Vesper (anciennes sauvegardes)', () => { delete SAVE.trame; return trameRattrapage().then(() => entrerPlanque(false)); }, ['cree']], ['Les petits boulots', () => croute(), ['cree','ap']], ['Niveau 12 · L’épave du Cimetière', () => { if (!SAVE.av) SAVE.av = {profil:'tank', sexe:'h', img:'av_tank_h', nom:'Rook'}; SAVE.xp = Math.max(SAVE.xp || 0, 6200); delete SAVE.vxOk; delete SAVE.vx; SAVE.credits = Math.max(SAVE.credits, 3000); majAvatar(); return missionEpave(); }, ['cree','ap']], ['Niveau 12 · Mon vaisseau', () => { if (!SAVE.av) SAVE.av = {profil:'tank', sexe:'h', img:'av_tank_h', nom:'Rook'}; SAVE.xp = Math.max(SAVE.xp || 0, 6200); SAVE.vxOk = 1; SAVE.credits = Math.max(SAVE.credits, 3000); majAvatar(); return ouvrirVaisseau(); }, ['cree','ap']]],
+  avatar: [['Création du personnage', () => { delete SAVE.av; SAVE.cree = false; return creationAvatar(); }, []], ['Prologue · Le carton', () => prologueAvatar(), ['cree']], ['Ton histoire · le Vesper (anciennes sauvegardes)', () => { delete SAVE.trame; return trameRattrapage().then(() => entrerPlanque(false)); }, ['cree']], ['Les petits boulots', () => croute(), ['cree','ap']], ['Niveau 12 · L’épave du Cimetière', () => { if (!SAVE.av) SAVE.av = {profil:'tank', sexe:'h', img:'av_tank_h', nom:'Rook'}; SAVE.xp = Math.max(SAVE.xp || 0, 6200); delete SAVE.vxOk; delete SAVE.vx; SAVE.credits = Math.max(SAVE.credits, 3000); majAvatar(); return missionEpave(); }, ['cree','ap']], ['Niveau 12 · Mon vaisseau', () => { if (!SAVE.av) SAVE.av = {profil:'tank', sexe:'h', img:'av_tank_h', nom:'Rook'}; SAVE.xp = Math.max(SAVE.xp || 0, 6200); SAVE.vxOk = 1; SAVE.credits = Math.max(SAVE.credits, 3000); majAvatar(); return ouvrirVaisseau(); }, ['cree','ap']],
+    ['Histoire · niveau 10 · L’homme qui a signé', () => { histTest(3200, {}); return missionDray(); }, ['cree','ap']],
+    ['Histoire · niveau 13 · Les chantiers de Tycho', () => { histTest(6200, {h10:1, vxOk:1}); return missionTycho(); }, ['cree','ap']],
+    ['Histoire · niveau 14 · La raffinerie Vulkan', () => { histTest(7300, {h10:1, vxOk:1, h13:1}); return missionVulkan(); }, ['cree','ap']],
+    ['Histoire · niveau 15 · Le Gouffre (la fin)', () => { histTest(8500, {h10:1, vxOk:1, h13:1, h14:1}); delete SAVE.fin; return missionGouffre(); }, ['cree','ap']]],
   yuki: [['Mission 1 · Le fil', () => mission1Yuki(), []], ['Mission 2 · Les registres', () => mission2Yuki(), ['y01']], ['Mission 3 · Les six mains', () => mission3Yuki(), ['y01','y02']], ['Mission 4 · Le contrat sans signature', () => mission4Yuki(), ['y01','y02','y03']], ['Mission 5 · L’école des machines', () => mission5Yuki(), ['y01','y02','y03','y04']], ['Mission 6 · Les preuves sous la peau', () => mission6Yuki(), ['y01','y02','y03','y04','y05']], ['Mission 7 · La dernière porte', () => mission7Yuki(), ['y01','y02','y03','y04','y05','y06']]],
   kenji: [['Prologue · La plaque de Tao', () => prologueKenji(), []], ['Mission 1 · Qualifications', () => mission1Kenji(), ['k00']], ['Mission 2 · La manche', () => mission2Kenji(), ['k00','k01']], ['Mission 3 · La finale', () => mission3Kenji(), ['k00','k01','k02']], ['Mission 4 · Le contrat de Tao', () => mission4Kenji(), ['k00','k01','k02','k03']], ['Mission 5 · Tenir jusqu’au matin', () => mission5Kenji(), ['k00','k01','k02','k03','k04']], ['Mission 6 · La dernière approche', () => mission6Kenji(), ['k00','k01','k02','k03','k04','k05']], ['Épilogue · Le bar de Soria', () => epilogueKenji(), ['k00','k01','k02','k03','k04','k05','k06']]]};
 async function chapitres() {
@@ -918,7 +929,7 @@ const DIFF_S = ['Plus de PV, des soins plus forts, des ennemis plus fragiles et 
   'Ennemis plus solides, plus précis, qui tapent plus fort et voient plus loin ; soins plus faibles ; plongées et technicien plus serrés ; route, vol et vaisseau plus durs. Entre deux missions, tu ne récupères que la moitié des PV perdus.'];
 function diffJeu() { let v = SAVE ? SAVE.diff : null; if (v == null && ACTIF === 'avatar' && SAVE && SAVE.cree) v = 1; if (v == null) { try { const x = localStorage.getItem('px_diff'); v = x == null ? 1 : +x; } catch(e) { v = 1; } } return Math.max(0, Math.min(2, +v || 0)); }
 function poserDiff(v) { v = Math.max(0, Math.min(2, +v || 0)); SAVE.diff = v; try { localStorage.setItem('px_diff', String(v)); } catch(e) {} sauver(); }
-const SAUTS = [{n:2, cr:400}, {n:5, cr:3000}, {n:10, cr:20000}];   // 20/12 · raccourci testeur (Flo)
+const SAUTS = [{n:2, cr:400}, {n:5, cr:3000}, {n:10, cr:20000}, {n:15, cr:40000}];   // 20/12 · raccourci testeur (Flo)
 function retourTitre(garder) { try { if (garder) sauver(); sessionStorage.removeItem('px_go'); } catch(e) {} location.reload(); }   // 19/12 : revenir à l'écran titre et à ses personnages
 function soinPv(a) { return Math.round(a.pv * [1.5, 1, .7][diffJeu()]); }
 try { localStorage.setItem('px_diff', String(diffJeu())); } catch(e) {}
@@ -1039,7 +1050,7 @@ function menuBar() {
     if (O('volAv')) b.push(['volAv', 'Dans les airs', loin ? ici : 'Livraisons, traques, courses entre les tours · Kit Envol']);
     if (O('depannages')) b.push(['depannages', 'Les petits dépannages', loin ? ici : !SAVE.trousse ? 'Il te faut une trousse · le comptoir électronique' : 'Ouvrir, réparer, désamorcer · avec tes mains']);
     if (O('rumeurs')) b.push(['rumeurs', 'Les rumeurs de la rue', loin ? ici : 'Des histoires bizarres qui circulent']);
-    if (O('serieux')) b.push(['serieux', 'Les choses sérieuses commencent', loin ? ici : niveauAv() < 12 ? 'Niveau 12' : SAVE.vxOk ? 'La suite arrive bientôt' : 'Niveau 12 · L’épave du Cimetière']);
+    if (O('serieux')) b.push(['serieux', 'Les choses sérieuses commencent', histTuile()]);
     if (O('boutiquesAv')) b.push(['boutiquesAv', 'Les boutiques', loin ? ici : DEBLOC_AV.filter(d => TEST || niveauAv() >= d.niv).length + ' ouvertes · ce que ton niveau débloque']);
     if (SAVE.trame || TEST) { const c = reveEnCours(); b.push(['reves', 'Mes rêves', c < 3 ? '✦ ' + REVES[c].t + ' · ' + reveEtat(c).court : 'Tous accomplis']); }
     b.push(['chezmoi', 'Chez moi', loin ? ici : lg.nom + (lg.loyer ? ' · loyer au jour ' + (SAVE.loyerJour || '?') : '')]);
@@ -4803,13 +4814,146 @@ function ouvrirVaisseau() {
     addEventListener('message', ecoute);
   });
 }
+/* ---------- 25/12 (Flo) · L'HISTOIRE DE L'AVATAR, étape 1b : la route du Vesper, des Cimes au Gouffre d'Europa ---------- */
+const HIST = [
+  {id:'h10', niv:10, t:'L’homme qui a signé', s:'Les Cimes · celui qui a fait effacer ton nom', ok:() => !!SAVE.h10, go:() => missionDray()},
+  {id:'epave', niv:12, t:'L’épave du Cimetière', s:'Une vieille Mule abandonnée dans une épave folle', ok:() => !!SAVE.vxOk, go:() => missionEpave()},
+  {id:'h13', niv:13, t:'Les chantiers de Tycho', s:'La Lune · ce que transportait le Vesper', ok:() => !!SAVE.h13, go:() => missionTycho()},
+  {id:'h14', niv:14, t:'La raffinerie Vulkan', s:'Mars · le hangar médical de Thalassa', ok:() => !!SAVE.h14, go:() => missionVulkan()},
+  {id:'h15', niv:15, t:'Le Gouffre', s:'Europa · le bout de la route du Vesper', ok:() => !!SAVE.fin, go:() => missionGouffre()}];
+// la prochaine mission : il faut le niveau, et avoir fini les précédentes (dans l'ordre)
+function histProchaine() { const i = HIST.findIndex(h => !h.ok()); if (i < 0) return null; const H = HIST[i]; return Object.assign({}, H, {dispo:TEST || niveauAv() >= H.niv}); }
+function histTuile() { const H = histProchaine(); return !H ? 'L’histoire est finie · d’autres missions viendront' : (H.dispo ? 'Maintenant · ' : 'Niveau ' + H.niv + ' · ') + H.t; }
+// mode test : lancer une mission d'histoire directement, au bon niveau
+function histTest(xp, fl) { if (!SAVE.av) SAVE.av = {profil:'tank', sexe:'h', img:'av_tank_h', nom:'Rook'}; if (!SAVE.proche) SAVE.proche = {k:'soeur', nom:'Lena'}; SAVE.trame = 1; SAVE.xp = Math.max(SAVE.xp || 0, xp); Object.assign(SAVE, fl); SAVE.credits = Math.max(SAVE.credits, 3000); majAvatar(); sauver(); }
 async function serieux() {
   cacherMenu(); cacherTexte(); plusPortraits(); decor('av_metro|intro_10'); hud('<b>Les choses sérieuses commencent</b>');
-  const n = niveauAv();
-  const L = [{t:'L’épave du Cimetière', s:(n < 12 && !TEST ? '🔒 Niveau 12 · ' : '') + (SAVE.vxOk ? 'Faite · la Mule est à toi' : 'Une vieille Mule abandonnée dans une épave folle'), off:(n < 12 && !TEST) || !!SAVE.vxOk},
-             {t:'La suite', s:'D’autres grosses missions arriveront plus tard', off:true}];
-  const k = await choisir('Les choses sérieuses · niveau ' + n, L.concat([{t:'Rentrer', s:''}]));
-  if (k === 0) return missionEpave();
+  const n = niveauAv(), H = histProchaine();
+  const L = HIST.map(h => { const fait = h.ok(), ici = H && H.id === h.id, dispo = ici && H.dispo;
+    return {t:h.t, s:fait ? 'Faite · ' + h.s : ici ? (dispo ? h.s : '🔒 Niveau ' + h.niv + ' · ' + h.s) : '🔒 Plus tard · ' + h.s, off:!dispo}; });
+  const k = await choisir('Les choses sérieuses · niveau ' + n + (H ? '' : ' · l’histoire est finie'), L.concat([{t:'Rentrer', s:''}]));
+  if (k < HIST.length && H && HIST[k].id === H.id && H.dispo) return HIST[k].go();
+  return entrerPlanque(false);
+}
+// un combat d'histoire : on peut réessayer ou rentrer
+async function combatHist(id, titre, dec) {
+  while (true) {
+    await carton('Combat', titre, 1800);
+    const r = await combat(id);
+    if (r.win) return true;
+    decor(dec);
+    const q = await choisir('Ça a mal tourné. Tu t’en sors de justesse.', [{t:'Y retourner', s:''}, {t:'Rentrer', s:'Tu pourras réessayer plus tard'}]);
+    if (q === 1) return false;
+  }
+}
+async function finHist(flag, cr, xp) {
+  const niv = niveauAv(); if (flag) SAVE[flag] = 1; SAVE.xp = (SAVE.xp || 0) + xp; SAVE.credits += cr; sauver(); $('cr').textContent = SAVE.credits + ' ₵';
+  toast('+' + cr + ' ₵ · +' + xp + ' XP'); await attendre(2200);
+  if (niveauAv() > niv) { majAvatar(); await carton('Niveau ' + niveauAv(), '+3 PV en combat', 2400); }
+  const H = histProchaine(); if (H) await carton('Prochaine étape', (H.dispo ? 'Maintenant · ' : 'Au niveau ' + H.niv + ' · ') + H.t, 2600);
+}
+async function missionDray() {
+  cacherMenu(); cacherTexte(); plusPortraits(); jazz(false); decor('av_ozi|m01_marche_couvert'); pluie(.2); hud('<b>L’étal du vieux Ozi</b>');
+  await carton('L’homme qui a signé', 'Les choses sérieuses commencent', 2600);
+  portrait('d', 'ozi_mefiant');
+  await dire('Ozi', 'Tu m’avais demandé qui pouvait effacer quelqu’un des registres. J’ai trouvé. Ça m’a coûté deux bols et un vieux service.');
+  await dire('Ozi', 'L’ordre porte une signature : Cassian Dray. Le patron de Thalassa, la compagnie de la ligne d’Europa. Ce soir, il donne une fête sur sa terrasse, aux Cimes.');
+  portrait('g', AVATAR.portrait);
+  await dire(SAVE.av.nom, 'Thalassa. La compagnie du Vesper.');
+  plusPortraits(); indiceAjout('dray');
+  decor('hx_terrasse_dray|a03_banquet|av_cimes'); pluie(0); hud('<b>Les Cimes · la terrasse de Dray</b>');
+  await narr(['Pour la première fois, tu vois le ciel sans la pluie. Des nuages sous tes pieds, des invités en blanc, une musique douce.',
+              'Au fond de la terrasse, un homme en costume clair parle à deux commandos en noir. Cerbère. Cassian Dray ne se déplace jamais sans eux.',
+              'Son terminal est posé sur une table, près du bassin. Tout ce qu’il sait doit être dedans.']);
+  if (!await combatHist('hx_dray', 'La terrasse de Dray', 'hx_terrasse_dray|a03_banquet|av_cimes')) return entrerPlanque(false);
+  decor('av_cimes|intro_03'); hud('<b>Les Cimes</b>');
+  await narr(['Dray a sauté dans sa navette avant que tu l’atteignes. Mais son terminal est dans ta poche.',
+              'Une ligne revient sans cesse : « Vesper · escale technique · chantiers de Tycho, Lune ». Avant Europa, le Vesper est passé par la Lune.',
+              SAVE.vxOk ? 'La Mule t’attend. La route du Vesper commence là-haut.' : 'Pour aller là-haut, il te faudra un vaisseau.']);
+  indiceAjout('tycho'); if (SAVE.vxOk) indiceAjout('epave');
+  await finHist('h10', 1500, 300);
+  return entrerPlanque(false);
+}
+async function missionTycho() {
+  cacherMenu(); cacherTexte(); plusPortraits(); jazz(false); decor('hx_tycho_cages|intro_06'); pluie(0); hud('<b>La Lune · les chantiers de Tycho</b>');
+  await carton('Les chantiers de Tycho', 'Les choses sérieuses commencent', 2600);
+  await narr(['La Mule tousse et grince, mais elle tient. Trois jours plus tard, la Lune remplit le hublot.',
+              'Les chantiers de Tycho construisent des vaisseaux jour et nuit. Le dock de Thalassa, lui, est éteint. Pas un ouvrier. Des cages énormes, ouvertes, alignées le long du quai.',
+              'Dans le dôme, des mineurs errent, la peau grise et couverte de croûtes : la Rouille Grise. Et dans le noir, quelque chose gratte.']);
+  if (!await combatHist('hx_tycho', 'Les chantiers de Tycho', 'hx_tycho_cages|intro_06')) return entrerPlanque(false);
+  decor('hx_tycho_cages|intro_06');
+  await narr(['Le registre des cages tient en une page. Cent douze cages parties vides vers Europa. Toutes revenues pleines, et vidées ici, la nuit.',
+              'Destination finale : la raffinerie Vulkan, sur Mars. Thalassa y a un hangar médical.']);
+  indiceAjout('cages');
+  await finHist('h13', 2500, 400);
+  return entrerPlanque(false);
+}
+async function missionVulkan() {
+  const P = proche(), e = P.f ? 'e' : '';
+  cacherMenu(); cacherTexte(); plusPortraits(); jazz(false); decor('intro_07'); pluie(0); hud('<b>Mars · la raffinerie Vulkan</b>');
+  await carton('La raffinerie Vulkan', 'Les choses sérieuses commencent', 2600);
+  await narr(['Sur Mars, la tempête ne s’arrête jamais vraiment. La raffinerie Vulkan crache sa fumée rouge sous les dômes.',
+              'Thalassa paie la milice de Vulkan pour garder un hangar médical. Personne n’y entre. Certains en sortent, et ne ressemblent plus tout à fait à des ouvriers.']);
+  if (!await combatHist('hx_vulkan', 'La raffinerie Vulkan', 'hx_vulkan_hangar|intro_07')) return entrerPlanque(false);
+  decor('hx_vulkan_hangar|intro_07');
+  await narr(['Dans les dossiers, des radios de colonnes vertébrales. Une larve enroulée autour des vertèbres : le Rachis. Quand elle a fini de grandir, elle sort par la nuque.',
+              'Le mort de la ruelle, les implants arrachés : c’était ça. Un hôte, et une larve partie se cacher dans les Fonds.',
+              'Équipage du Vesper : « porteurs ». Thalassa transporte les larves dans le corps de ses propres marins. Une seule ligne est différente : « ' + P.nom + ' · en incubation · transféré' + e + ' au Gouffre, Europa ».']);
+  portrait('g', AVATAR.portrait); await dire(SAVE.av.nom, P.nom + ' est vivant' + e + '.'); plusPortraits();
+  indiceAjout('rachis'); indiceAjout('gouffre');
+  await finHist('h14', 3500, 500);
+  return entrerPlanque(false);
+}
+async function missionGouffre() {
+  const P = proche(), e = P.f ? 'e' : '', il = P.f ? 'elle' : 'il', Il = P.f ? 'Elle' : 'Il';
+  cacherMenu(); cacherTexte(); plusPortraits(); jazz(false); decor('intro_08'); pluie(0); hud('<b>Europa · le Gouffre</b>');
+  await carton('Le Gouffre', 'Le bout de la route du Vesper', 2800);
+  await narr(['Sous la glace d’Europa, un océan noir, et des cités qui vivent tout au fond. La Mule se pose sur une plateforme oubliée, au bord du Gouffre.',
+              'Un vieux sas, marqué au logo de Thalassa. Derrière, le labo que personne ne devait jamais trouver.']);
+  decor('hx_gouffre_sas|intro_08');
+  if (!await combatHist('hx_labo', 'Le Gouffre · le labo', 'hx_gouffre_sas|intro_08')) return entrerPlanque(false);
+  decor('hx_gouffre_cuves|intro_08'); hud('<b>Le Gouffre · les cuves</b>');
+  await narr(['Au fond du labo, des cocons alignés dans des cuves. Dans la troisième, un visage que tu connais par cœur. ' + P.nom + '. La peau pâle, les yeux fermés. Ça respire.',
+              'Sur l’écran de la cuve : « Extraction de la larve dans 4 minutes. Hôte : non conservé. »']);
+  await dire('Cassian Dray', 'Je ne te conseille pas de toucher à ça. Brise cette cuve, et tout le Gouffre se réveille. Laisse-moi partir, et je te rends ton nom.');
+  // le sort du proche se joue ici (Flo : « un choix vers la fin la détermine »)
+  const k = await choisir('Dray recule vers sa navette. ' + P.nom + ' n’a plus que quatre minutes.', [
+    {t:'Sortir ' + P.nom + ' de la cuve', s:'Briser la cuve maintenant. L’alarme réveillera la Matriarche, et il faudra l’abattre.'},
+    {t:'Rattraper Dray', s:'Il a les données et la navette. Mais tu ne reviendras pas à temps pour ' + P.nom + '.'}]);
+  if (k === 0) {
+    await narr(['Tu fracasses la vitre. Le liquide se répand sur le sol, l’alarme hurle dans tout le Gouffre.', 'Quelque part sous tes pieds, quelque chose d’énorme se réveille et monte.']);
+    if (!await combatHist('hx_matriarche', 'Le Gouffre · la Matriarche', 'intro_08')) return entrerPlanque(false);
+    decor('intro_08');
+    await narr(['Tu tranches les câbles et tu tires ' + P.nom + ' hors du cocon. La larve n’a pas eu le temps. ' + Il + ' ouvre les yeux.']);
+    await dire(P.nom, 'Tu… tu m’as retrouvé' + (SAVE.av.sexe === 'f' ? 'e' : '') + ' ?');
+    await narr(['Dray n’a pas eu le temps de fuir : en montant, la Matriarche a broyé sa navette. Il est là, coincé contre le sas, la jambe en sang.']);
+    SAVE.procheSauve = 1;
+  } else {
+    if (!await combatHist('hx_finale', 'Le Gouffre · Cassian Dray', 'intro_08')) return entrerPlanque(false);
+    decor('intro_08');
+    await narr(['Dray est à terre. Tu cours jusqu’aux cuves. L’écran affiche « Extraction terminée ».', 'Le cocon est vide, déchiré dans le dos. ' + P.nom + ' n’est plus là. Sur la vitre, quatre griffures.']);
+    SAVE.procheSauve = 0;
+  }
+  sauver();
+  await dire('Cassian Dray', 'Écoute-moi. Je peux te rendre ton nom, ton compte, ta vie d’avant. Avec des intérêts. Personne n’a besoin de savoir ce qu’il y a ici.');
+  // la fin : c'est le joueur qui la choisit (sa récompense en dépend)
+  const f = await choisir('Cassian Dray est à genoux. Ce qui se passe maintenant, c’est toi qui le décides.', [
+    {t:'Tout révéler', s:'Les données du Gouffre partent vers tous les journaux du système. Thalassa tombe, et ton nom revient avec la vérité. 15 000 ₵'},
+    {t:'Te venger', s:'Dray ne quittera pas Europa. Son coffre, lui, part avec toi. Ton nom reste effacé : tu seras un fantôme riche. 30 000 ₵'},
+    {t:'Reprendre ton nom et ta fortune', s:'Dray te rend tout, et bien plus. Le Gouffre continue. Tu le sais, et tu vis avec. 60 000 ₵'}]);
+  const ch = ['reveler', 'venger', 'fortune'][f], cr = [15000, 30000, 60000][f];
+  SAVE.fin = {choix:ch, jour:SAVE.jour || 1}; SAVE.reves = SAVE.reves || {}; SAVE.reves[3] = SAVE.jour || 1; indiceAjout('fin'); sauver();
+  decor(['hx_fin_reveler|intro_08', 'hx_fin_venger|intro_08', 'hx_fin_fortune|intro_03'][f]);
+  await narr([[
+    'Trois jours plus tard, le nom de Thalassa est sur tous les écrans du système. Dray est arrêté par Cerbère, ceux-là mêmes qui le gardaient. Ton nom réapparaît dans les registres d’Acheron.',
+    'Le Gouffre garde Dray. Personne ne le cherchera longtemps. Ton compte est plein, ton nom n’existe toujours pas. Dans les Fonds, on parle d’un fantôme qui paie ses tournées en liquide.',
+    'Ton nom revient dans les registres, avec un compte dont tu n’aurais jamais osé rêver. La semaine suivante, Thalassa envoie un nouveau cargo vers Europa. Tu le regardes partir depuis les Cimes.'][f],
+    SAVE.procheSauve ? P.nom + ' dort dans la cabine de la Mule. ' + Il + ' fait encore des cauchemars, mais ' + il + ' est là.' : 'Parfois, la nuit, à bord de la Mule, tu crois entendre gratter contre la coque.']);
+  await finHist(null, cr, 800);
+  decor('intro_03'); hud('<b>' + SAVE.av.nom + '</b>');
+  await carton('Rêve 3 accompli', REVES[2].t, 3200);
+  await carton('Fin', 'Projet X · une histoire de Flo', 3600);
+  await narr(['L’histoire est finie. Le jeu, lui, continue : boulots, contrats, route, vol, fret… L’Atlas t’attend, et d’autres missions arriveront.']);
   return entrerPlanque(false);
 }
 async function missionEpave() {
@@ -4836,7 +4980,9 @@ async function missionEpave() {
   decor('plan_mule|av_carton');
   await narr(['L’ordinateur se tait. Dans le hangar, sous la poussière, une Mule jaune et cabossée. La coque est à moitié défoncée, un seul canon tient encore.',
               'Ça ne ressemble à rien. Mais c’est à toi.',
+              'Avant de partir, tu fouilles l’ordinateur de l’épave. Propriétaire : Thalassa. Dernier voyage : Europa, il y a trente ans. Équipage : disparu. Sur la porte du hangar, quatre griffures, à moitié rongées par la rouille.',
               'Tu peux y habiter (plus de loyer), prendre des contrats de fret et de passagers, et la retaper au chantier, module par module.']);
+  indiceAjout('epave');
   toast('+300 XP · un vaisseau !'); await attendre(2000);
   if (niveauAv() > niv) { majAvatar(); await carton('Niveau ' + niveauAv(), '+3 PV en combat', 2400); }
   await carton('Tu as un vaisseau', 'Mon vaisseau · dans ta planque et au port spatial', 2800);
@@ -6808,7 +6954,7 @@ async function epilogueMateo() {
   jazz(false); entrerMateo(false);
 }
 
-const ACTIONS = { comptoir, annonces, fiche, habitues, chapitres, reves: () => pageReves(), croute: auSol(() => croute()), boutiquesAv: auSol(() => boutiquesAv()), rumeurs: auSol(() => rumeurs()), vaisseau: () => ouvrirVaisseau(), plongees: auSol(() => plongeesAv()), depannages: auSol(() => depannagesAv()), routeAv: auSol(() => routeAv()), volAv: auSol(() => volAv()), fretAv: () => fretAv(), chezmoi: auSol(() => chezMoi()), contrats: auSol(() => niveauAv() < 3 && !TEST ? toast('Les contrats s’ouvrent au niveau 3. En attendant : les petits boulots.') : contratsAv()), braquage: () => toast('Les braquages arrivent à la prochaine étape.'), serieux: auSol(() => serieux()),
+const ACTIONS = { comptoir, annonces, fiche, habitues, chapitres, reves: () => pageReves(), croute: auSol(() => croute()), boutiquesAv: auSol(() => boutiquesAv()), rumeurs: auSol(() => rumeurs()), vaisseau: () => ouvrirVaisseau(), plongees: auSol(() => plongeesAv()), depannages: auSol(() => depannagesAv()), routeAv: auSol(() => routeAv()), volAv: auSol(() => volAv()), fretAv: () => fretAv(), chezmoi: auSol(() => chezMoi()), contrats: auSol(() => niveauAv() < 3 && !TEST ? toast('Les contrats s’ouvrent au niveau 3. En attendant : les petits boulots.') : contratsAv()), braquage: () => toast('Les braquages arrivent à la prochaine étape.'), serieux: () => serieux(),
   mmission: () => SAVE.mt07 ? toast('L’arc de Mateo est terminé. Il a sa table au bar de Soria.') : SAVE.mt06 ? epilogueMateo() : SAVE.mt05 ? mission6Mateo() : SAVE.mt04 ? mission5Mateo() : SAVE.mt03 ? mission4Mateo() : SAVE.mt02 ? mission3Mateo() : SAVE.mt01 ? mission2Mateo() : SAVE.mt00 ? mission1Mateo() : prologueMateo(),
   garageM: () => SAVE.mt && SAVE.mt.garageFerme && !SAVE.mt07 ? toast('Basile t’a fermé son garage. Il rouvrira quand tout sera fini.', 3600) : garage(() => entrerMateo(false)),
   kmission: () => SAVE.k07 ? toast('L’arc de Kenji est terminé. Il t’attend au bar de Soria.') : SAVE.k06 ? epilogueKenji() : SAVE.k05 ? mission6Kenji() : SAVE.k04 ? mission5Kenji() : SAVE.k03 ? mission4Kenji() : SAVE.k02 ? mission3Kenji() : SAVE.k01 ? mission2Kenji() : SAVE.k00 ? mission1Kenji() : prologueKenji(),

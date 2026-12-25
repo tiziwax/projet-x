@@ -12888,6 +12888,43 @@ const SCEN={
  av_epave:{base:"epave",nom:"L'épave du Cimetière · La vieille Mule",perso:"avatar",obj:"kill",cams:[],
   place:{"1":[8,22],"T":[[8,2]],"S":[[12,3]],"y":[[10,8],[15,14]]},
   winT:"LA MULE EST À TOI",winS:"L'ordinateur fou se tait. Dans le hangar, la vieille Mule attend son nouveau propriétaire.",marek:{}},
+ // ---- 25/12 · L'HISTOIRE DE L'AVATAR (étape 1b) : la route du Vesper, de Cassian Dray au Gouffre d'Europa
+ hx_dray:{base:"cimes",nom:"Les choses sérieuses · L'homme qui a signé",perso:"avatar",obj:"escape",alerte:0,cams:[],exitStart:1,itemNm:"le terminal de Dray",itemFl:"LE TERMINAL DE DRAY",
+  regle:"La terrasse de Cassian Dray, au-dessus des nuages. Ses vigiles font leur ronde, son garde du corps surveille le bassin, et un garde de Cerbère ne le quitte pas. Un coup de feu, et toute la terrasse sait que tu es là.",
+  objTxt:"Prends le terminal de Dray près du bassin ($), puis redescends par où tu es arrivé.",
+  place:{"1":[8,23],"a":[[4,16],[13,16],[3,3]],"e":[[11,9]],"k":[[13,4]],"$":[[7,9]]},
+  ov:{a:{nm:"Vigile de Thalassa",hp:30,tir:7},e:{nm:"Garde du corps de Dray",hp:50},k:{nm:"Garde de Cerbère",hp:42,sh:4,tir:11}},
+  winT:"LE TERMINAL EST À TOI",winS:"Dray a filé dans sa navette. Mais tout ce qu'il savait est dans ta poche.",marek:{}},
+ hx_tycho:{base:"lune",nom:"Les choses sérieuses · Les chantiers de Tycho",perso:"avatar",obj:"escape",alerte:1,cams:[],exitStart:1,itemNm:"le registre des cages",itemFl:"LE REGISTRE DES CAGES",
+  regle:"Le dock de Thalassa sur la Lune. Des cages ouvertes, des mineurs rongés par la Rouille Grise, et ce qui s'est échappé des cages. Faible gravité : on bouge plus loin.",
+  objTxt:"Prends le registre des cages au fond du dôme ($), puis reviens au sas.",
+  place:{"1":[8,21],"q":[[3,12],[13,8],[4,3]],"v":[[9,6],[14,4]],"R":[[15,12],[12,13]],"a":[[3,14]],"$":[[8,2]]},
+  ov:{q:{nm:"Mineur rongé par la Rouille Grise",hp:26},a:{nm:"Vigile de Thalassa",hp:30,tir:7}},
+  winT:"LE REGISTRE EST À TOI",winS:"Cent douze cages parties vides vers Europa. Toutes revenues pleines.",marek:{}},
+ hx_vulkan:{base:"mars",nom:"Les choses sérieuses · La raffinerie Vulkan",perso:"avatar",obj:"escape",alerte:1,cams:[],exitStart:1,itemNm:"les dossiers du Vesper",itemFl:"LES DOSSIERS DU VESPER",
+  regle:"La raffinerie Vulkan, sous la tempête. Thalassa paie la milice pour garder son hangar médical. Ce qui en sort ne ressemble plus tout à fait à des ouvriers.",
+  objTxt:"Prends les dossiers du Vesper dans le hangar médical ($), puis ressors par où tu es entré.",
+  place:{"1":[8,21],"u":[[5,4],[12,6],[3,12]],"x":[[15,11],[6,5]],"h":[[15,6]],"$":[[14,3]]},
+  ov:{u:{nm:"Milicien de Vulkan",hp:30,tir:7}},
+  winT:"LES DOSSIERS SONT À TOI",winS:"Équipage du Vesper : « porteurs ». Une seule ligne est différente. Elle porte un nom que tu connais.",marek:{}},
+ hx_labo:{base:"europa",nom:"Les choses sérieuses · Le Gouffre · Le labo",perso:"avatar",obj:"kill",alerte:1,cams:[],
+  regle:"Le labo secret de Thalassa, sous la glace d'Europa. Un garde de Cerbère, un vigile, un drone, et ce que Dray appelle ses « ouvriers ». Il fait froid : −10 % à tous les tirs, sauf près du générateur thermique.",
+  objTxt:"Nettoie le labo. Dray est derrière.",
+  place:{"1":[8,21],"F":[[5,4],[12,4],[3,7]],"k":[[8,2]],"a":[[11,9]],"y":[[14,6]]},
+  ov:{k:{nm:"Garde de Cerbère",hp:42,sh:4,tir:11},a:{nm:"Vigile de Thalassa",hp:30,tir:7},F:{hp:38}},
+  winT:"LE LABO EST À TOI",winS:"Au fond, derrière une vitre, des cocons alignés dans des cuves. Et Dray.",marek:{}},
+ hx_matriarche:{base:"europa",nom:"Les choses sérieuses · Le Gouffre · La Matriarche",perso:"avatar",obj:"chef",alerte:1,cams:[],
+  regle:"Tu as brisé la cuve. L'alarme a réveillé la Matriarche et ses mues. Elles sont entre toi et la sortie.",
+  objTxt:"Abats la Matriarche.",
+  place:{"1":[8,21],"Q":[[8,3]],"v":[[4,4],[15,4],[3,10],[14,11]]},
+  winT:"LA MATRIARCHE EST MORTE",winS:"Dans le silence, au fond du cocon ouvert, quelqu'un tousse. Ça respire encore.",marek:{}},
+ hx_finale:{base:"europa",nom:"Les choses sérieuses · Le Gouffre · Cassian Dray",perso:"avatar",obj:"chef",alerte:1,cams:[],
+  regle:"Dray file vers sa navette avec les données du Gouffre. Son dernier garde de Cerbère et son garde du corps le couvrent.",
+  objTxt:"Mets Cassian Dray hors de combat.",
+  ros:{J:{nm:"Cassian Dray",hp:45,arm:3,sh:4,pm:6,tir:9,def:10,mel:8,corps:6,vue:15,gun:"pl",mw:"couteau",beh:"prud",boss:1}},
+  place:{"1":[8,21],"J":[[8,2]],"k":[[5,4]],"e":[[12,4]]},
+  ov:{k:{nm:"Garde de Cerbère",hp:42,sh:4,tir:11},e:{nm:"Garde du corps de Dray",hp:50}},
+  winT:"DRAY EST À TERRE",winS:"Il lève les mains. Il a encore quelque chose à te proposer.",marek:{}},
  k01:{base:"kowloon",nom:"La station des courses · Les casseurs",perso:"kenji",obj:"kill",alerte:1,cams:[],
   regle:"La station des courses grouille de monde. Des casseurs payés par un parieur veulent abîmer la Buse avant la qualification. Toucher un civil coûte de la réputation. Si Kenji tombe, c'est perdu.",
   objTxt:"Mets les casseurs hors d'état de nuire avant qu'ils n'atteignent le hangar.",
@@ -12967,7 +13004,7 @@ const OPT=Object.fromEntries((location.hash.split("&").slice(1)).map(k=>k.split(
   try{parent.postMessage(Object.assign({type:"combat-fin",id,carte:S.base,enn},d),"*")}catch(e){}};
  // 19/12 · les petits boulots de l'avatar se jouent en discrétion : les ennemis ne savent pas que tu arrives.
  // Chacun surveille dans un cône (on peut les contourner, l'Ombre peut les égorger) ; un coup de feu ou un garde qui te voit, et tout le monde est prévenu.
- S.furtif=S.perso==="avatar"&&/^av_/.test(id)&&!["av_livreur","av_epave"].includes(id);if(S.furtif)S.alerte=0;
+ S.furtif=S.perso==="avatar"&&(/^av_/.test(id)||id==="hx_dray")&&!["av_livreur","av_epave"].includes(id);if(S.furtif)S.alerte=0;
  // Marek : valeurs du dossier
  if(S.perso==='yuki')TEAM[0]=Object.assign({},TEAM[1]);
  // l'avatar du joueur : ses stats arrivent dans l'adresse (&av=…), quel que soit le scénario
