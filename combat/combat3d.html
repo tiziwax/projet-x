@@ -12994,7 +12994,26 @@ const SCEN={
 };
 // options venues de l'histoire (#m02c02&dur=1 : un vigile de plus dès le départ)
 const OPT=Object.fromEntries((location.hash.split("&").slice(1)).map(k=>k.split("=")));
+// 25/12 (Flo) · CONTRATS DE MERCENAIRE : un scénario fabriqué à la volée par le hub (#merc&base=<carte>&grp=<groupe>&n=<nombre>&boss=1&txt=<phrase>)
+// les ennemis prennent les places prévues sur la carte, du plus loin au plus près de ton point d'arrivée
+function mercScen(){
+ const B=MAPS.find(m=>m.id===OPT.base)||MAPS.find(m=>m.id==="fonds"),rows=B.g.split("\n");let p1=null;const spots=[];
+ rows.forEach((r,z)=>[...r].forEach((c,x)=>{if(c==="1")p1=[x,z];else if(ROSTER[c]&&c!=="C"&&!/[23]/.test(c))spots.push([x,z])}));
+ if(!p1)return null;
+ // seulement les places qu'on peut atteindre à pied depuis l'arrivée (les portes s'ouvrent)
+ const H=rows.length,Wd=Math.max(...rows.map(r=>r.length)),bloc=(x,z)=>{const c=(rows[z]||"")[x];return c===undefined||(c!=="D"&&WALK_BLOCK.has(c))},vu=new Set([p1+""]),q=[p1];
+ while(q.length){const[x,z]=q.shift();for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=z+dz,k=nx+","+nz;if(nx<0||nz<0||nx>=Wd||nz>=H||vu.has(k))continue;vu.add(k);const c=rows[nz][nx];if(bloc(nx,nz)&&!ROSTER[c])continue;q.push([nx,nz])}}
+ for(let i=spots.length-1;i>=0;i--)if(!vu.has(spots[i]+""))spots.splice(i,1);
+ const gr=EGR.find(g=>g.id===OPT.grp)||EGR[1],L=gr.L||"g",n=Math.max(2,Math.min(spots.length,+OPT.n||4));
+ spots.sort((a,b)=>Math.hypot(b[0]-p1[0],b[1]-p1[1])-Math.hypot(a[0]-p1[0],a[1]-p1[1]));
+ const pick=[];for(let i=0;i<n;i++)pick.push(spots[Math.floor(i*spots.length/n)]);
+ const place={"1":p1};pick.forEach((c,i)=>{const k=(i===0&&OPT.boss==="1"&&gr.B)?gr.B:L[i%L.length];(place[k]=place[k]||[]).push(c)});
+ let txt="Un contrat de mercenaire. Le client paie à la livraison.";try{if(OPT.txt)txt=decodeURIComponent(OPT.txt)}catch(e){}
+ return {base:B.id,nom:"Contrat de mercenaire · "+B.nom,perso:"avatar",obj:"kill",alerte:1,cams:[],regle:txt,objTxt:"Mets tous les ennemis hors de combat.",place,
+  winT:"CONTRAT REMPLI",winS:"Le client paiera ce qu'il a promis. Il y aura d'autres contrats.",marek:{}};
+}
 (function(){
+ if((location.hash||"").slice(1).split("&")[0]==="merc"){try{const M=mercScen();if(M)SCEN.merc=M}catch(e){console.warn("contrat de mercenaire",e)}}
  const id=(location.hash||"").slice(1).split("&")[0],S=SCEN[id];if(!S)return;
  if(OPT.dur&&S.place.a)S.place.a.push([3,4]);
  if(OPT.sans)for(const c of OPT.sans)delete S.place[c];

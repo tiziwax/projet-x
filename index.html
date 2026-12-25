@@ -397,8 +397,8 @@ const LOGEMENTS_AV = [
   {k:'correcte', img:'av_chambre2', nom:'Petite chambre correcte', niv:5, achat:0, loyer:700, pv:7, txt:'Propre. Chauffée. Presque un luxe.'},
   {k:'appart', img:'av_appart', nom:'Appartement simple', niv:7, achat:0, loyer:1200, pv:10, txt:'Une cuisine, une douche, et un établi dans un coin.'},
   {k:'confort', img:'av_appart2', nom:'Appartement confortable', niv:10, achat:0, loyer:2500, pv:14, txt:'Le Milieu. Les voisins ont des métiers.'},
-  {k:'cimes', img:'av_cimes_logement', nom:'Logement des Cimes', niv:12, achat:0, loyer:8000, pv:20, txt:'Le ciel au-dessus de la pluie.'},
-  {k:'achat', img:'av_achat', nom:'Petite chambre privée (achat)', niv:15, achat:30000, loyer:0, pv:7, txt:'À toi. Plus jamais de loyer.'}];
+  {k:'cimes', img:'av_cimes_logement', nom:'Logement des Cimes', niv:11, achat:0, loyer:8000, pv:20, txt:'Le ciel au-dessus de la pluie.'},   // 25/12 (Flo) : niveau 11, le rêve des Cimes avant le vaisseau
+  {k:'achat', img:'av_cimes_logement|av_achat', nom:'L’appartement des Cimes, à toi', niv:15, achat:50000, loyer:0, pv:20, txt:'Au-dessus de la pluie, à ton nom. Plus jamais de loyer.'}];   // 25/12 (Flo) : remplace la petite chambre privée
 const CARTES3D = [
   ['fonds','Le marché de nuit · les Fonds',1500], ['racines','La station noyée · les Racines',1500], ['toit','Le toit aux antennes',1500], ['interieur','Le repaire',1500],
   ['milieu','La galerie marchande · le Milieu',1500], ['ruines','Les Ruines',1500], ['terres','Les Terres mortes',1500], ['cimes','La terrasse Kuroda · les Cimes',1500], ['bunker','La Station oubliée',1500],
@@ -407,7 +407,7 @@ const CARTES3D = [
 const SCEN_BASE = {"rt_metro":"racines","rt_ruines":"ruines","rt_vulkan":"terres","rt_ecorches":"terres","rt_fils":"quartier","rt_nid":"racines","av_epave":"epave","k01":"kowloon","k02":"epave","k05":"vaisseau","k06":"lune","m01c01":"fonds","m02c02":"milieu","m03c03":"racines","m04c04a":"interieur","m05c05":"ruines","m06c06a":"corpo2","m06c06b":"corpo2","y01c01":"fonds","y02c02":"interieur","a01c01":"forge","a02c02":"fonds","a03c03":"cimes","a04c04":"terres","a05c05":"toit","a06c06":"forge","y03c03":"corpo3","y04c04":"milieu","y05c06":"bunker","y07c09":"nexus1","y07c10":"nexus4","av_peage":"fonds","av_colis":"racines","av_dette":"milieu","av_chat":"immeuble","av_toit":"toit","av_pieces":"ruines","av_livreur":"quartier","av_coiffeur":"interieur","av_racket":"fonds","av_collier":"cimes","av_caisses":"forge","av_parieur":"milieu","av_nid":"terres","av_soiree":"recours","av_marchand":"immeuble","av_labo":"bunker","av_flottant":"kowloon","av_toit2":"toit","av_greve":"forge","av_cargo":"vaisseau","av_bureau":"corpo1","av_docks":"port","av_roi":"quartier","cl_taxi1":"milieu","cl_taxi2":"fonds","cl_taxi3":"kowloon","cl_taxi4":"ruines","cl_hall1":"nexus1","cl_hall2":"corpo2","cl_mars1":"corpo2","cl_mars2":"mars","cl_mars3":"mars","m04c04b":"interieur","hx_dray":"cimes","hx_tycho":"lune","hx_vulkan":"mars","hx_labo":"europa","hx_matriarche":"europa","hx_finale":"europa"};
 const cartes3d = () => { try { return JSON.parse(localStorage.getItem('px_cartes3d') || '[]'); } catch(e) { return []; } };
 const vue3d = () => { try { return localStorage.getItem('px_vue3d') !== '0'; } catch(e) { return true; } };
-function en3d(id) { const k = String(id).split('&')[0]; return !!SCEN_BASE[k] || CONTRATS.some(c => c.id === k); }   // 12/12 : toutes les cartes en 3D, sans achat (Flo)
+function en3d(id) { const k = String(id).split('&')[0]; return k === 'merc' || !!SCEN_BASE[k] || CONTRATS.some(c => c.id === k); }   // 12/12 : toutes les cartes en 3D, sans achat (Flo)
 // 13/12 · le ménage des menus : seulement les vraies boutiques (Ozi est aux petits boulots, le logement dans « Chez moi », le vaisseau dans « Mon vaisseau »)
 const DEBLOC_AV = [
   {niv:2, k:'sila', t:'Le stand de Sila', s:'Soins, vivres et petit équipement', img:'av_sila|m01_sila'},
@@ -418,7 +418,7 @@ const DEBLOC_AV = [
 // les tuiles de la planque, et quand elles apparaissent (hors tests)
 const TUILES_AV = [
   {k:'croute', niv:1, t:'Faut bien gagner sa croûte'}, {k:'chezmoi', niv:1, t:'Chez moi'}, {k:'boutiquesAv', niv:2, t:'Les boutiques'},
-  {k:'rumeurs', niv:3, t:'Les rumeurs de la rue'}, {k:'contrats', niv:3, t:'Max de risque, max de thunes'},
+  {k:'rumeurs', niv:3, t:'Les rumeurs de la rue'}, {k:'contrats', niv:3, t:'Max de risque, max de thunes'}, {k:'merc', niv:3, t:'Le panneau des mercenaires'},
   {k:'plongees', si:() => !!SAVE.console, t:'Branché depuis la planque'}, {k:'depannages', si:() => !!SAVE.trousse, t:'Les petits dépannages'}, {k:'routeAv', si:() => !!(SAVE.garage && SAVE.garage.actif), t:'Sur la route'}, {k:'volAv', si:() => volOk(), t:'Dans les airs'}, {k:'fretAv', si:() => !!SAVE.vxOk, t:'Le fret'}, {k:'serieux', niv:10, t:'Les choses sérieuses commencent'}];
 const tuileOuverte = k => { const T = TUILES_AV.find(x => x.k === k); return TEST || !T || (T.si ? T.si() : niveauAv() >= T.niv); };
 const bgImgs = n => String(n).split('|').map(x => 'url(' + IMG(x) + ')').join(', ');
@@ -462,7 +462,7 @@ function indiceAjout(k) { SAVE.indices = SAVE.indices || []; if (SAVE.indices.in
 // les trois rêves : le premier se voit (les Cimes), le deuxième ouvre l'espace (le vaisseau), le troisième finit l'histoire
 const ECHELLE_LOG = ['carton', 'tente', 'squat', 'insalubre', 'correcte', 'appart', 'confort', 'cimes'];
 const REVES = [
-  {t:'Voir le ciel', img:'intro_03', s:() => 'Sortir du carton et dormir aux Cimes, au-dessus de la pluie.', ok:() => SAVE.logement === 'cimes'},
+  {t:'Voir le ciel', img:'intro_03', s:() => 'Sortir du carton et dormir aux Cimes, au-dessus de la pluie.', ok:() => SAVE.logement === 'cimes' || SAVE.logement === 'achat'},
   {t:'Avoir ton vaisseau', img:'vx_mule|intro_10', s:() => 'Récupérer un vaisseau, et suivre la route du Vesper.', ok:() => !!SAVE.vxOk},
   {t:'Être libre et riche', img:'intro_08', s:() => 'Retrouver ton nom, ta fortune, et ' + proche().nom + '.', ok:() => !!SAVE.fin}];
 const reveFait = i => !!(SAVE.reves || {})[i + 1] || REVES[i].ok();
@@ -470,7 +470,7 @@ const reveEnCours = () => { const i = REVES.findIndex((r, j) => !reveFait(j)); r
 function reveEtat(i) {
   const n = niveauAv(), R = SAVE.reves || {};
   if (reveFait(i)) return {ok:1, txt:'✓ Accompli' + (R[i + 1] ? ' · jour ' + R[i + 1] : '')};
-  if (i === 0) { const cur = SAVE.logement || 'carton', k = Math.max(0, ECHELLE_LOG.indexOf(cur === 'achat' ? 'correcte' : cur)), nx = LOGEMENTS_AV.find(l => l.k === ECHELLE_LOG[k + 1]);
+  if (i === 0) { const cur = SAVE.logement || 'carton', k = Math.max(0, ECHELLE_LOG.indexOf(cur === 'achat' ? 'cimes' : cur)), nx = LOGEMENTS_AV.find(l => l.k === ECHELLE_LOG[k + 1]);
     return {pas:[k + 1, ECHELLE_LOG.length], court:'étape ' + (k + 1) + ' sur ' + ECHELLE_LOG.length,
       txt:'Étape ' + (k + 1) + ' sur ' + ECHELLE_LOG.length + ' · ' + ((LOGEMENTS_AV.find(l => l.k === cur) || {}).nom || 'Le carton') + (nx ? ' · ensuite : ' + nx.nom + (nx.niv > n ? ' (niveau ' + nx.niv + ')' : ' (dans « Chez moi »)') : '')}; }
   if (i === 1) return n < 12 ? {court:'niveau 12', txt:'Au niveau 12 · une épave, et un vaisseau à prendre'} : {court:'l’épave du Cimetière', txt:'Maintenant · « Les choses sérieuses commencent » : l’épave du Cimetière'};
@@ -1045,6 +1045,7 @@ function menuBar() {
     if (O('fretAv') && (SAVE.vxOk || TEST)) b.push(['fretAv', 'Le fret', 'Petits transports avec ' + VX_NOMS[vxModele()] + ' · un aller-retour, un pépin en route']);
     b.push(['croute', 'Faut bien gagner sa croûte', loin ? ici : 'Petits boulots des Fonds · rejouables']);
     if (O('contrats')) b.push(['contrats', 'Max de risque, max de thunes', loin ? ici : 'Les contrats · forcer, pirater ou contourner']);
+    if (O('merc')) b.push(['merc', 'Le panneau des mercenaires', loin ? 'Contrats sur place · ' + VX_LIEUX[vxLieu()] : 'Des contrats au hasard · n’importe où, contre n’importe qui']);
     if (O('plongees')) b.push(['plongees', 'Branché depuis la planque', loin ? ici : !SAVE.console ? 'Il te faut une console · le comptoir électronique' : 'Petites plongées · sans bouger de chez toi']);
     if (O('routeAv')) b.push(['routeAv', 'Sur la route', loin ? ici : !(SAVE.garage && SAVE.garage.actif) ? 'Il te faut un véhicule · le garage de Basile' : 'Livraisons, convois, courses · avec ton ' + VDEF(SAVE.garage.actif).nom]);
     if (O('volAv')) b.push(['volAv', 'Dans les airs', loin ? ici : 'Livraisons, traques, courses entre les tours · Kit Envol']);
@@ -4824,6 +4825,64 @@ const HIST = [
 // la prochaine mission : il faut le niveau, et avoir fini les précédentes (dans l'ordre)
 function histProchaine() { const i = HIST.findIndex(h => !h.ok()); if (i < 0) return null; const H = HIST[i]; return Object.assign({}, H, {dispo:TEST || niveauAv() >= H.niv}); }
 function histTuile() { const H = histProchaine(); return !H ? 'L’histoire est finie · d’autres missions viendront' : (H.dispo ? 'Maintenant · ' : 'Niveau ' + H.niv + ' · ') + H.t; }
+/* ---------- 25/12 (Flo) · LE PANNEAU DES MERCENAIRES : des contrats au hasard, sur n'importe quelle carte, contre n'importe quel groupe ---------- */
+// « une petite phrase bateau, un combat, et hop » : pour occuper les joueurs, partout, même loin de la Terre (contrats sur place)
+const MERC_CARTES = {fonds:['Les Fonds', 'dans les Fonds'], racines:['Les Racines', 'dans les Racines'], milieu:['Le Milieu', 'au Milieu'], cimes:['Les Cimes', 'aux Cimes'], toit:['Un toit des Fonds', 'sur un toit des Fonds'],
+  interieur:['Un repaire du Milieu', 'dans un repaire du Milieu'], ruines:['Les Ruines', 'dans les Ruines'], terres:['Les Terres mortes', 'dans les Terres mortes'], bunker:['La Station oubliée', 'à la Station oubliée'],
+  forge:['La Forge', 'à la Forge'], recours:['Le Dernier Recours', 'au Dernier Recours'], kowloon:['Néo-Kowloon', 'à Néo-Kowloon'], vaisseau:['Un cargo en orbite', 'à bord d’un cargo en orbite'], epave:['Le Cimetière des vaisseaux', 'au Cimetière des vaisseaux'],
+  lune:['La Lune', 'sur la Lune'], mars:['Mars', 'sur Mars'], europa:['Europa', 'sur Europa'], immeuble:['Un immeuble des Fonds', 'dans un immeuble des Fonds'], corpo1:['Une tour corpo', 'dans une tour corpo'],
+  quartier:['Un quartier des Fonds', 'dans un quartier des Fonds'], port:['Le port', 'sur le port'], nexus1:['La tour Nexus', 'dans la tour Nexus']};
+const MERC_TERRE = ['fonds', 'racines', 'milieu', 'cimes', 'toit', 'interieur', 'ruines', 'terres', 'bunker', 'kowloon', 'vaisseau', 'epave', 'immeuble', 'corpo1', 'quartier', 'port', 'nexus1', 'forge', 'recours'];
+const MERC_LOIN = {lune:['lune'], mars:['mars'], ceinture:['forge'], recours:['recours'], europa:['europa']};
+// les groupes d'ennemis, du plus facile au plus dur (niveau minimum), et la phrase du client
+const MERC_GR = [
+  {g:'gang', niv:1, nom:'un gang', p:['Un gang a pris ses quartiers {a}. Le client veut qu’ils dégagent.', 'Des petites frappes rackettent tout le monde {a}. Fais-leur passer l’envie.']},
+  {g:'pill', niv:1, nom:'des pillards', p:['Des pillards ont monté un camp {a}. Ils détroussent tout ce qui passe.', 'Une bande de pillards retient une cargaison {a}. Récupère le terrain.']},
+  {g:'inf', niv:3, nom:'des infectés', p:['Des malades de la Rouille Grise sont devenus fous {a}. Personne n’ose y aller.', 'La Rouille Grise a gagné un dortoir {a}. Il faut nettoyer avant que ça s’étende.']},
+  {g:'rossi', niv:4, nom:'la Maison Rossi', p:['La Maison Rossi s’est installée {a} sans demander. Un concurrent paie pour qu’elle reparte.', 'Des soldats de la Maison Rossi gardent un entrepôt {a}. Le client veut l’entrepôt.']},
+  {g:'corpo', niv:6, nom:'la sécurité corpo', p:['Une corpo a bouclé la zone {a} pour une « opération privée ». Un client veut savoir ce qu’elle cache.', 'Des vigiles corpo ont confisqué le matériel d’un client {a}. Va le reprendre.']},
+  {g:'syn', niv:6, nom:'le Syndicat', p:['Les pirates du Syndicat ont fait leur planque du mois {a}. Prime à la clé.', 'Le Syndicat taxe tout ce qui bouge {a}. Un client en a assez.']},
+  {g:'mach', niv:6, nom:'des machines', p:['Des drones et des sentinelles devenus fous tirent sur tout {a}. Il faut les couper.', 'Une vieille défense automatique s’est réveillée {a}. Le client veut pouvoir y retourner.']},
+  {g:'merc', niv:7, nom:'des mercenaires', p:['Une autre équipe de mercenaires a pris le même contrat que toi, {a}. Il n’y en aura qu’une de payée.', 'Des mercenaires tiennent la place {a} pour le compte de quelqu’un. Le client veut qu’ils partent.']},
+  {g:'vulk', niv:8, nom:'la milice de Vulkan', p:['La milice de Vulkan fait sa loi {a}. Les ouvriers paient pour qu’on la calme.', 'Des miliciens de Vulkan ont arrêté un client {a}. Sors-le de là en nettoyant la place.']},
+  {g:'rod', niv:10, nom:'des Rôdeurs', p:['Quelque chose gratte dans les conduits, {a}. Les Rôdeurs sont arrivés jusque-là.', 'Un nid de Rôdeurs {a}. Prime de la compagnie, pas de questions.']},
+  {g:'ecor', niv:11, nom:'des Écorchés', p:['Des Écorchés du Rachis errent {a}. Ce sont d’anciens ouvriers. Il faut quand même y aller.', 'Le Rachis a pris un équipage entier {a}. Nettoie, et ne te laisse pas griffer.']},
+  {g:'escl', niv:12, nom:'des Esclaves de chair', p:['Des Esclaves de chair sont sortis d’un labo {a}. Ils frappent fort et ne s’arrêtent jamais.', 'Une cargaison de Thalassa s’est ouverte {a}. Ce qui en est sorti est encore là.']},
+  {g:'cerb', niv:13, nom:'Cerbère', p:['Une équipe de Cerbère a bouclé la zone {a} pour quelqu’un qui paie très cher. Quelqu’un d’autre paie plus.', 'Cerbère tient la place {a}. Le contrat est énorme, le risque aussi.']}];
+// ce que chaque endroit loin de la Terre a comme ennemis (contrats « sur place »)
+const MERC_LOCAL = {lune:['inf', 'rod', 'corpo', 'mach'], mars:['vulk', 'ecor', 'merc'], forge:['gang', 'merc', 'syn'], recours:['syn', 'merc', 'pill'], europa:['escl', 'rod', 'cerb', 'corpo']};
+const mercAlea = L => L[Math.floor(Math.random() * L.length)];
+function mercNouveau() {
+  const n = niveauAv(), loin = vxLoin(), C = loin ? (MERC_LOIN[vxLieu()] || ['fonds']) : MERC_TERRE, carte = mercAlea(C);
+  let G = MERC_GR.filter(g => g.niv <= n); if (MERC_LOCAL[carte]) { const L = G.filter(g => MERC_LOCAL[carte].includes(g.g)); if (L.length) G = L; }
+  const gr = mercAlea(G.length ? G : MERC_GR.slice(0, 2)), dur = gr.g === 'cerb' || gr.g === 'escl';
+  const nb = Math.max(3, Math.min(8, (dur ? 2 : 3) + Math.floor(n / 3) + Math.floor(Math.random() * 2))), boss = n >= 6 && Math.random() < .4;
+  const paie = Math.round((60 + n * 45 + nb * 20 + (boss ? 80 : 0)) * (.85 + Math.random() * .3) / 5) * 5, xp = 10 + n * 4 + (boss ? 10 : 0);
+  const C2 = MERC_CARTES[carte] || [carte, carte];
+  return {carte, g:gr.g, nom:gr.nom, nb, boss, paie, xp, txt:mercAlea(gr.p).replace('{a}', C2[1]), lieu:C2[0]};
+}
+function mercUnique(L) { let c; for (let i = 0; i < 8; i++) { c = mercNouveau(); if (!L.some(x => x && x.carte === c.carte && x.g === c.g)) break; } return c; }
+function mercListe() {
+  const ici = vxLoin() ? vxLieu() : 'terre';
+  if (!SAVE.merc || SAVE.merc.ici !== ici || !SAVE.merc.L || SAVE.merc.L.length < 3) { const L = []; for (let i = 0; i < 3; i++) L.push(mercUnique(L)); SAVE.merc = {ici, L}; sauver(); }
+  return SAVE.merc.L;
+}
+async function mercenaires() {
+  cacherMenu(); cacherTexte(); plusPortraits(); decor('mt07_bar|ea_bar|av_ozi'); pluie(.1); hud('<b>Le panneau des mercenaires</b>');
+  const L = mercListe(), loin = vxLoin();
+  const k = await choisir('Le panneau des mercenaires' + (loin ? ' · ' + VX_LIEUX[vxLieu()] : '') + ' · un contrat fait, un autre arrive', L.map(c => ({t:'Contrat · ' + c.lieu, s:c.nom + ' · ' + c.nb + ' ennemis' + (c.boss ? ' dont un chef' : '') + ' · ' + c.paie + ' ₵ · ' + c.xp + ' XP'})).concat([{t:'Rentrer', s:''}]));
+  if (k >= L.length) return entrerPlanque(false);
+  const c = L[k];
+  await narr([c.txt, 'Paie : ' + c.paie + ' ₵, à la livraison.']);
+  const r = await combat('merc&base=' + c.carte + '&grp=' + c.g + '&n=' + c.nb + (c.boss ? '&boss=1' : '') + '&txt=' + encodeURIComponent(c.txt));
+  decor('mt07_bar|ea_bar|av_ozi');
+  const niv = niveauAv();
+  if (r.win) { SAVE.merc.L.splice(k, 1, mercUnique(SAVE.merc.L)); SAVE.xp = (SAVE.xp || 0) + c.xp; SAVE.credits += c.paie; sauver(); $('cr').textContent = SAVE.credits + ' ₵'; toast('Contrat rempli · +' + c.paie + ' ₵ · +' + c.xp + ' XP'); }
+  else { toast('Contrat raté. Le client ira voir ailleurs.'); SAVE.merc.L.splice(k, 1, mercUnique(SAVE.merc.L)); sauver(); }
+  await attendre(2000); await passerJours(1);
+  if (niveauAv() > niv) { majAvatar(); await carton('Niveau ' + niveauAv(), '+3 PV en combat', 2400); }
+  return entrerPlanque(false);
+}
 // mode test : lancer une mission d'histoire directement, au bon niveau
 function histTest(xp, fl) { if (!SAVE.av) SAVE.av = {profil:'tank', sexe:'h', img:'av_tank_h', nom:'Rook'}; if (!SAVE.proche) SAVE.proche = {k:'soeur', nom:'Lena'}; SAVE.trame = 1; SAVE.xp = Math.max(SAVE.xp || 0, xp); Object.assign(SAVE, fl); SAVE.credits = Math.max(SAVE.credits, 3000); majAvatar(); sauver(); }
 async function serieux() {
@@ -6954,7 +7013,7 @@ async function epilogueMateo() {
   jazz(false); entrerMateo(false);
 }
 
-const ACTIONS = { comptoir, annonces, fiche, habitues, chapitres, reves: () => pageReves(), croute: auSol(() => croute()), boutiquesAv: auSol(() => boutiquesAv()), rumeurs: auSol(() => rumeurs()), vaisseau: () => ouvrirVaisseau(), plongees: auSol(() => plongeesAv()), depannages: auSol(() => depannagesAv()), routeAv: auSol(() => routeAv()), volAv: auSol(() => volAv()), fretAv: () => fretAv(), chezmoi: auSol(() => chezMoi()), contrats: auSol(() => niveauAv() < 3 && !TEST ? toast('Les contrats s’ouvrent au niveau 3. En attendant : les petits boulots.') : contratsAv()), braquage: () => toast('Les braquages arrivent à la prochaine étape.'), serieux: () => serieux(),
+const ACTIONS = { comptoir, annonces, fiche, habitues, chapitres, reves: () => pageReves(), merc: () => niveauAv() < 3 && !TEST ? toast('Le panneau des mercenaires s’ouvre au niveau 3.') : mercenaires(), croute: auSol(() => croute()), boutiquesAv: auSol(() => boutiquesAv()), rumeurs: auSol(() => rumeurs()), vaisseau: () => ouvrirVaisseau(), plongees: auSol(() => plongeesAv()), depannages: auSol(() => depannagesAv()), routeAv: auSol(() => routeAv()), volAv: auSol(() => volAv()), fretAv: () => fretAv(), chezmoi: auSol(() => chezMoi()), contrats: auSol(() => niveauAv() < 3 && !TEST ? toast('Les contrats s’ouvrent au niveau 3. En attendant : les petits boulots.') : contratsAv()), braquage: () => toast('Les braquages arrivent à la prochaine étape.'), serieux: () => serieux(),
   mmission: () => SAVE.mt07 ? toast('L’arc de Mateo est terminé. Il a sa table au bar de Soria.') : SAVE.mt06 ? epilogueMateo() : SAVE.mt05 ? mission6Mateo() : SAVE.mt04 ? mission5Mateo() : SAVE.mt03 ? mission4Mateo() : SAVE.mt02 ? mission3Mateo() : SAVE.mt01 ? mission2Mateo() : SAVE.mt00 ? mission1Mateo() : prologueMateo(),
   garageM: () => SAVE.mt && SAVE.mt.garageFerme && !SAVE.mt07 ? toast('Basile t’a fermé son garage. Il rouvrira quand tout sera fini.', 3600) : garage(() => entrerMateo(false)),
   kmission: () => SAVE.k07 ? toast('L’arc de Kenji est terminé. Il t’attend au bar de Soria.') : SAVE.k06 ? epilogueKenji() : SAVE.k05 ? mission6Kenji() : SAVE.k04 ? mission5Kenji() : SAVE.k03 ? mission4Kenji() : SAVE.k02 ? mission3Kenji() : SAVE.k01 ? mission2Kenji() : SAVE.k00 ? mission1Kenji() : prologueKenji(),
