@@ -12963,7 +12963,8 @@ const OPT=Object.fromEntries((location.hash.split("&").slice(1)).map(k=>k.split(
  if(OPT.sans)for(const c of OPT.sans)delete S.place[c];
  if(OPT.conduit&&S.place1b)S.place["1"]=S.place1b;
  if(OPT.arm)S.marek=Object.assign({},S.marek,{arm:+OPT.arm});
- const parentMsg=d=>{try{parent.postMessage(Object.assign({type:"combat-fin",id},d),"*")}catch(e){}};
+ const parentMsg=d=>{let enn="";try{enn=[...new Set(G.U.filter(u=>u.fac!=="p"&&u.fac!=="c"&&u.type).map(u=>u.type))].join("")}catch(e){}   // 25/12 : la carte et les ennemis croisés, pour l'Atlas du hub
+  try{parent.postMessage(Object.assign({type:"combat-fin",id,carte:S.base,enn},d),"*")}catch(e){}};
  // 19/12 · les petits boulots de l'avatar se jouent en discrétion : les ennemis ne savent pas que tu arrives.
  // Chacun surveille dans un cône (on peut les contourner, l'Ombre peut les égorger) ; un coup de feu ou un garde qui te voit, et tout le monde est prévenu.
  S.furtif=S.perso==="avatar"&&/^av_/.test(id)&&!["av_livreur","av_epave"].includes(id);if(S.furtif)S.alerte=0;

@@ -32,8 +32,8 @@ body.modOn .bg,body.modOn #grain,body.modOn #voile{visibility:hidden;animation:n
 #regP .titre{background:#1c1712;border:1px solid #e9c77b;color:#e9c77b;border-radius:6px;padding:8px 12px;font:600 13px system-ui;margin:0 6px 6px 0}#regP .ferme{background:none;border:1px solid #3a2f22;color:#9a8f80;border-radius:6px;padding:8px 14px;font:13px system-ui}
 /* ---- carton de titre */
 #carton{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;z-index:4}
-#carton h1{margin:0;font:700 clamp(28px,8vw,44px)/1.05 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:#f1e6d3;text-shadow:0 2px 20px #000,0 0 40px rgba(224,162,74,.25);opacity:0;transform:translateY(8px);transition:opacity 1.4s,transform 1.4s,letter-spacing 2.4s}
-#carton p{margin:10px 0 0;font:15px var(--rc);font-style:italic;color:var(--amb);opacity:0;transition:opacity 1.4s .6s;text-shadow:0 1px 8px #000}
+#carton h1{margin:0;font:700 clamp(28px,8vw,44px)/1.05 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:#f1e6d3;text-shadow:0 0 8px rgba(0,0,0,.85),0 2px 20px #000,0 0 40px rgba(224,162,74,.25);opacity:0;transform:translateY(8px);transition:opacity 1.4s,transform 1.4s,letter-spacing 2.4s}
+#carton p{margin:10px 0 0;font:15px var(--rc);font-style:italic;color:var(--amb);opacity:0;transition:opacity 1.4s .6s;text-shadow:0 1px 3px #000,0 0 12px #000,0 0 24px #000;padding:0 18px}
 #carton.on h1{opacity:1;transform:none;letter-spacing:.24em}#carton.on p{opacity:1}
 /* ---- portrait qui entre sur le côté */
 .portrait{position:absolute;bottom:200px;width:44%;aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:#000 center/cover;box-shadow:0 10px 40px #000,0 0 0 1px rgba(255,255,255,.08);opacity:0;transition:opacity .45s,transform .55s cubic-bezier(.2,.7,.2,1);z-index:3}
@@ -200,6 +200,16 @@ h3{margin:22px 0 8px;font:600 12px var(--ui);letter-spacing:.24em;text-transform
 .badge{position:absolute;top:8px;left:8px;background:var(--amb);color:#140f08;font:700 10px var(--ui);letter-spacing:.15em;padding:3px 7px;border-radius:3px;box-shadow:0 0 12px rgba(224,162,74,.6)}
 .art{position:relative}.art .badge{top:-7px;left:10px}
 .arrivage{margin:16px 0 6px;font:italic 14px Georgia,serif;color:#9a8f80;text-align:center}
+/* 25/12 · Mes rêves, ce que tu sais, l'Atlas */
+.reve{position:relative;margin:10px 0;border-radius:6px;overflow:hidden;min-height:100px;background:#000 center/cover;box-shadow:0 0 0 1px #4d4336;display:flex;align-items:flex-end}
+.reve::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,5,4,.93),rgba(6,5,4,.72) 58%,rgba(6,5,4,.3))}
+.reve>div{position:relative;padding:12px 14px;width:100%}.reve b{display:block;font:700 15px var(--ui);letter-spacing:.08em;color:var(--tx)}
+.reve em{display:block;font:14px/1.4 var(--rc);color:#d4cab9;margin-top:3px}.reve .et{display:block;margin-top:7px;font:600 12px var(--ui);letter-spacing:.1em;color:var(--amb)}
+.reve.ok .et{color:#9fd8a8}.reve.loin{filter:grayscale(.7) brightness(.7)}
+.pas{display:flex;gap:4px;margin-top:8px}.pas i{flex:1;height:5px;border-radius:2px;background:#3a332b}.pas i.f{background:var(--amb)}
+.indice{font:14px/1.45 var(--rc);color:#d9cdb8;padding:4px 0 4px 12px;border-left:2px solid #8a6a3a;margin:8px 0}
+.atlc{font:13px var(--ui);letter-spacing:.08em;color:var(--dim);margin:14px 0 6px}.atlc b{color:var(--amb)}
+.atl{display:flex;flex-wrap:wrap;gap:5px}.atl span{font:12px var(--ui);letter-spacing:.03em;padding:5px 8px;border-radius:3px;background:#17130f;border:1px solid #2e2821;color:#5d554b}.atl span.v{color:var(--tx);border-color:#8a6a3a;background:#241d15}
 .prochain{margin-top:10px;padding:9px 11px;border-left:3px solid var(--amb);background:rgba(233,199,123,.08);font:14px Georgia,serif;color:#cfc6b6;line-height:1.45}
 .prochain b{display:block;font:600 11px var(--ui);letter-spacing:.15em;text-transform:uppercase;color:var(--amb);margin-bottom:3px}
 #persotest{position:absolute;inset:0;z-index:28;overflow:auto;padding:18px 16px 30px;background:#0b0a09;color:#e8e0d2;font-family:Georgia,serif;display:none}
@@ -426,6 +436,125 @@ function avantageHtml() {
   const A = SAVE.av && AVANTAGES[SAVE.av.profil]; if (!A) return '';
   const c = crantAv(niveauAv()), lab = ['Niveau 1', 'Niveau 5', 'Niveau 10'];
   return '<h3>Ton avantage</h3><div class="talent">' + A.slice(0, c).map((t, i) => '<b>' + lab[i] + ' ·</b> ' + t).join('<br>') + (c < 3 ? '<br><span style="opacity:.55"><b>Au ' + lab[c].toLowerCase() + ' ·</b> ' + A[c] + '</span>' : '') + '</div>';
+}
+/* ---------- 25/12 (Flo) · LA TRAME DE L'AVATAR (A + B) : un proche disparu sur le Vesper, ton nom effacé, et trois rêves pour monter ---------- */
+const PROCHES = {frere:{t:'Ton frère', lien:'ton frère', nom:'Noé', f:0}, soeur:{t:'Ta sœur', lien:'ta sœur', nom:'Lena', f:1}, compagne:{t:'Ta compagne', lien:'ta compagne', nom:'Mila', f:1}, compagnon:{t:'Ton compagnon', lien:'ton compagnon', nom:'Ezra', f:0}};
+function proche() { const p = SAVE.proche || {}, d = PROCHES[p.k] || PROCHES.frere; return Object.assign({}, d, {k:PROCHES[p.k] ? p.k : 'frere', nom:p.nom || d.nom}); }
+async function choisirProche() {
+  const ks = Object.keys(PROCHES), k = await choisir('Avant le carton, il y avait quelqu’un. Qui ?', ks.map(x => ({t:PROCHES[x].t, s:''}))), P = PROCHES[ks[k]];
+  const nom = await saisirNom(P.nom, 'Son prénom ?', 'C’est ' + (P.f ? 'elle' : 'lui'));
+  SAVE.proche = {k:ks[k], nom}; sauver();
+}
+// ce que tu sais : un indice par découverte (la suite arrive avec les grosses missions des niveaux 13 à 15)
+const INDICES = {
+  vesper: P => 'Le Vesper, le cargo où travaillait ' + P.nom + ', est revenu à Acheron sans personne à bord. Sur la porte du sas : quatre griffures.',
+  nom: P => 'Le lendemain de tes questions, ton nom a disparu de tous les registres d’Acheron. Quelqu’un avait le pouvoir de le faire.',
+  marque: P => 'Dans une ruelle des Fonds, un homme mort, les implants arrachés. Au-dessus de lui, les mêmes quatre griffures.'};
+const indicesAv = () => (SAVE.indices || []).filter(k => INDICES[k]);
+function indiceAjout(k) { SAVE.indices = SAVE.indices || []; if (SAVE.indices.includes(k)) return false; SAVE.indices.push(k); sauver(); return true; }
+// les trois rêves : le premier se voit (les Cimes), le deuxième ouvre l'espace (le vaisseau), le troisième finit l'histoire
+const ECHELLE_LOG = ['carton', 'tente', 'squat', 'insalubre', 'correcte', 'appart', 'confort', 'cimes'];
+const REVES = [
+  {t:'Voir le ciel', img:'intro_03', s:() => 'Sortir du carton et dormir aux Cimes, au-dessus de la pluie.', ok:() => SAVE.logement === 'cimes'},
+  {t:'Avoir ton vaisseau', img:'vx_mule|intro_10', s:() => 'Récupérer un vaisseau, et suivre la route du Vesper.', ok:() => !!SAVE.vxOk},
+  {t:'Être libre et riche', img:'intro_08', s:() => 'Retrouver ton nom, ta fortune, et ' + proche().nom + '.', ok:() => !!SAVE.fin}];
+const reveFait = i => !!(SAVE.reves || {})[i + 1] || REVES[i].ok();
+const reveEnCours = () => { const i = REVES.findIndex((r, j) => !reveFait(j)); return i < 0 ? 3 : i; };
+function reveEtat(i) {
+  const n = niveauAv(), R = SAVE.reves || {};
+  if (reveFait(i)) return {ok:1, txt:'✓ Accompli' + (R[i + 1] ? ' · jour ' + R[i + 1] : '')};
+  if (i === 0) { const cur = SAVE.logement || 'carton', k = Math.max(0, ECHELLE_LOG.indexOf(cur === 'achat' ? 'correcte' : cur)), nx = LOGEMENTS_AV.find(l => l.k === ECHELLE_LOG[k + 1]);
+    return {pas:[k + 1, ECHELLE_LOG.length], court:'étape ' + (k + 1) + ' sur ' + ECHELLE_LOG.length,
+      txt:'Étape ' + (k + 1) + ' sur ' + ECHELLE_LOG.length + ' · ' + ((LOGEMENTS_AV.find(l => l.k === cur) || {}).nom || 'Le carton') + (nx ? ' · ensuite : ' + nx.nom + (nx.niv > n ? ' (niveau ' + nx.niv + ')' : ' (dans « Chez moi »)') : '')}; }
+  if (i === 1) return n < 12 ? {court:'niveau 12', txt:'Au niveau 12 · une épave, et un vaisseau à prendre'} : {court:'l’épave du Cimetière', txt:'Maintenant · « Les choses sérieuses commencent » : l’épave du Cimetière'};
+  return {court:'niveau 15', txt:'Au niveau 15 · le bout de la route du Vesper'};
+}
+const reveAFeter = () => [0, 1].find(i => REVES[i].ok() && !(SAVE.reves || {})[i + 1]);
+async function reveFete(i) {
+  SAVE.reves = SAVE.reves || {}; SAVE.reves[i + 1] = SAVE.jour || 1; sauver();
+  cacherMenu(); cacherTexte(); plusPortraits(); decor(REVES[i].img); pluie(0); hud('<b>' + SAVE.av.nom + '</b>');
+  await carton('Rêve ' + (i + 1) + ' accompli', REVES[i].t, 3000);
+  const nx = reveEnCours();
+  await narr([i === 0 ? 'Au-dessus de la pluie, enfin. Le ciel existe vraiment. Mais ' + proche().nom + ' n’est toujours pas là, et ton nom non plus.' : 'Un vaisseau à toi. La route du Vesper est ouverte, maintenant.'].concat(nx < 3 ? ['Prochain rêve : ' + REVES[nx].t + '.'] : []));
+}
+// les trois scènes du début (nouvelle partie, ou une fois pour les sauvegardes d'avant le 25/12)
+async function trameOuverture() {
+  const P = proche(), e = P.f ? 'e' : '';
+  cacherTexte(); plusPortraits(); decor('k04_quai|av_metro'); pluie(.1); hud('<b>Le port spatial · il y a trois mois</b>');
+  await narr([P.nom + ', ' + P.lien + ', a signé pour six semaines sur le Vesper, un cargo de la ligne d’Europa. « Le dernier gros contrat. Après, on souffle. » Tu l’as regardé' + e + ' monter à bord.']);
+  decor('intro_10'); pluie(0); hud('<b>Le Vesper · six semaines plus tard</b>');
+  await narr(['Le Vesper est rentré à l’heure. Amarré tout seul, en pilote automatique.', 'À bord, personne. Pas un corps. Des plateaux-repas à moitié entamés. Et sur la porte du sas, quatre griffures profondes dans le métal.']);
+  decor('v_bureau|m04_bureau'); hud('<b>Les bureaux du port</b>');
+  await narr(['« Accident de dépressurisation. » La compagnie n’a rien voulu dire d’autre. Tu as reposé tes questions. Au port, à la police, aux journaux. Plus fort.', 'Le lendemain matin, ta carte ne passait plus. Ton compte : vide. Ton bail : annulé. Dans les registres d’Acheron, ton nom n’existait plus. Toi non plus.']);
+  indiceAjout('vesper'); indiceAjout('nom');
+}
+async function trameMarque() {
+  const P = proche();
+  decor('intro_11|p00_ruelle'); pluie(.3); hud('<b>Les Fonds · la nuit</b>');
+  await narr(['Cette nuit-là, un cri au fond de la ruelle. Puis plus rien.', 'Un homme, face contre le sol. La nuque ouverte, les implants arrachés. Sur le mur, au-dessus de lui, quatre griffures. Les mêmes que sur le sas du Vesper.']);
+  portrait('g', AVATAR.portrait);
+  await dire(SAVE.av.nom, P.nom + '… Qu’est-ce qui t’est arrivé ?');
+  plusPortraits(); indiceAjout('marque');
+}
+async function trameReves(ratt) {
+  decor('av_carton|p00_ruelle'); pluie(.3); hud('<b>Les Fonds</b>');
+  await narr(['Pour savoir, il faudra monter. Sortir de la boue, trouver qui a effacé ton nom, et suivre la route du Vesper jusqu’au bout.']);
+  SAVE.reves = SAVE.reves || {};
+  for (let i = 0; i < 3; i++) { const R = REVES[i], deja = i < 2 && R.ok();
+    if (deja && !SAVE.reves[i + 1]) SAVE.reves[i + 1] = SAVE.jour || 1;
+    decor(R.img); pluie(0); await carton('Rêve ' + (i + 1) + ' · ' + R.t, deja ? 'Celui-là, tu l’as déjà accompli.' : R.s(), 3000); }
+  SAVE.trame = 1; sauver();
+  if (ratt) { decorHub(); await narr(['Tes rêves, et ce que tu sais du Vesper, sont dans « Mes rêves », à la planque.']); }
+}
+const trameManque = () => ACTIF === 'avatar' && !!SAVE.av && !!SAVE.ap && !SAVE.trame && !TEST && !window.PT_ON;
+async function trameRattrapage() {
+  cacherMenu(); cacherTexte(); plusPortraits(); decor('p00_ruelle'); pluie(.2); hud('<b>Ton histoire</b>');
+  await carton('Ton histoire', 'Ce qui t’a mis dans le carton', 2600);
+  if (!SAVE.proche) await choisirProche();
+  await trameOuverture(); await trameMarque(); await trameReves(true);
+}
+// l'Atlas : les 17 lieux, les 5 grandes cartes et les 13 familles d'ennemis (« faire le tour de tout », Flo)
+const ATLAS_LIEUX = [['fonds','Les Fonds'], ['racines','Les Racines'], ['milieu','Le Milieu'], ['cimes','Les Cimes'], ['toit','Le toit aux antennes'], ['interieur','Le repaire'], ['ruines','Les Ruines'], ['terres','Les Terres mortes'], ['bunker','La Station oubliée'],
+  ['forge','La Forge'], ['recours','Le Dernier Recours'], ['kowloon','Néo-Kowloon'], ['vaisseau','Un cargo à l’abordage'], ['epave','L’épave du Cimetière'], ['lune','La Lune'], ['mars','Mars'], ['europa','Europa']];
+const ATLAS_GRANDES = [['immeuble','L’immeuble'], ['corpo','La tour corpo'], ['quartier','Le quartier'], ['port','Le port'], ['nexus','La tour Nexus']];
+const ATLAS_ENN = [['gang','Gangs des rues','lgdjL'], ['rossi','Maison Rossi','w'], ['corpo','Sécurité corpo','ae'], ['merc','Mercenaires','mMs'], ['cerb','Commandos de Cerbère','kK'], ['syn','Syndicat de Zeke','pZ'], ['pill','Pillards','bf'],
+  ['vulk','Milice de Vulkan','u'], ['inf','Infectés de la Rouille Grise','q'], ['rod','Rôdeurs','vRQ'], ['ecor','Écorchés du Rachis','xh'], ['escl','Esclaves de chair','F'], ['mach','Tourelles et machines','yYSTV']];
+// pour les sauvegardes d'avant le 25/12 : la carte et les ennemis de chaque combat de l'avatar (tiré du moteur de combat)
+const ATLAS_RETRO = {terrasse:['cimes','aT'],labo:['bunker','aT'],essai:['interieur','aT'],rt_metro:['racines','b'],rt_ruines:['ruines','vR'],rt_vulkan:['terres','u'],rt_ecorches:['terres','xh'],rt_fils:['quartier','fL'],rt_nid:['racines','RvQ'],av_peage:['fonds','g'],av_colis:['racines','g'],av_dette:['milieu','Lg'],av_chat:['immeuble','g'],av_toit:['toit','g'],av_pieces:['ruines','g'],av_livreur:['quartier','g'],av_coiffeur:['interieur','Lg'],av_racket:['fonds','Lg'],av_collier:['cimes','a'],av_caisses:['forge','gj'],av_parieur:['milieu','gljL'],av_nid:['terres','bfs'],av_soiree:['recours','pm'],av_marchand:['immeuble','gjlL'],av_labo:['bunker','aY'],av_flottant:['kowloon','psm'],av_toit2:['toit','swjd'],av_greve:['forge','mMd'],av_cargo:['vaisseau','maM'],av_bureau:['corpo1','ae'],av_docks:['port','pms'],av_roi:['quartier','Lgjs'],cl_taxi1:['milieu','a'],cl_taxi2:['fonds','m'],cl_taxi3:['kowloon','m'],cl_taxi4:['ruines','Lm'],av_epave:['epave','TSy'],cl_hall1:['nexus1','am'],cl_hall2:['corpo2','e'],cl_mars1:['corpo2','a'],cl_mars2:['mars','m'],cl_mars3:['mars','Lm']};
+function atlasNote(carte, enn) {
+  if (ACTIF !== 'avatar') return; const A = SAVE.atlas = SAVE.atlas || {l:[], e:[]}, c = String(carte || '').replace(/\d+$/, '');
+  if (c && ATLAS_LIEUX.concat(ATLAS_GRANDES).some(x => x[0] === c) && !A.l.includes(c)) A.l.push(c);
+  for (const ch of String(enn || '')) { const F = ATLAS_ENN.find(x => x[2].includes(ch)); if (F && !A.e.includes(F[0])) A.e.push(F[0]); }
+}
+function atlasRetro() {
+  const R = SAVE.rot || {}, fini = k => (R[k] && R[k].fini) || [], ids = [];
+  fini('bo').forEach(id => { const b = BOULOTS.find(x => x.id === id); if (b && b.combat) ids.push(b.combat); });
+  fini('rt').forEach(id => { const m = ROUTE_AV.find(x => x.id === id); if (m && m.cb) ids.push(m.cb); });
+  fini('ct').forEach(id => ids.push(id));
+  CLINS.forEach(c => c.chap.slice(0, (SAVE.drap || {})['cl_' + c.id] || 0).forEach(ch => { if (ch.combat) ids.push(ch.combat); }));
+  if (SAVE.vxOk) ids.push('av_epave');
+  ids.forEach(id => { const r = ATLAS_RETRO[id]; atlasNote(r ? r[0] : SCEN_BASE[id], r ? r[1] : ''); });
+}
+function atlasAv() {
+  if (!SAVE.atlas) { SAVE.atlas = {l:[], e:[]}; atlasRetro(); sauver(); }
+  const A = SAVE.atlas, tot = ATLAS_LIEUX.length + ATLAS_GRANDES.length + ATLAS_ENN.length;
+  return {l:A.l, e:A.e, pct:Math.round(100 * (A.l.length + A.e.length) / tot)};
+}
+function pageReves() {
+  cacherMenu(); const f = $('fiche'), P = proche(), cur = reveEnCours(), A = atlasAv();
+  const carte = i => { const R = REVES[i], E = reveEtat(i); return '<div class="reve' + (E.ok ? ' ok' : i > cur ? ' loin' : '') + '" style="background-image:' + bgImgs(R.img) + '"><div><b>Rêve ' + (i + 1) + ' · ' + R.t + '</b><em>' + R.s() + '</em>' +
+    (E.pas ? '<div class="pas">' + Array.from({length:E.pas[1]}, (_, j) => '<i' + (j < E.pas[0] ? ' class="f"' : '') + '></i>').join('') + '</div>' : '') + '<span class="et">' + E.txt + '</span></div></div>'; };
+  const puces = (L, vus, cache) => '<div class="atl">' + L.map(x => '<span' + (vus.includes(x[0]) ? ' class="v">' + x[1] : '>' + (cache ? '???' : x[1])) + '</span>').join('') + '</div>';
+  const nl = A.l.filter(k => ATLAS_LIEUX.some(x => x[0] === k)).length, ng = A.l.filter(k => ATLAS_GRANDES.some(x => x[0] === k)).length;
+  f.innerHTML = '<button class="fermer" data-x>FERMER ✕</button><div class="tete"><div><h2>Mes rêves</h2><div class="sous">' + (cur < 3 ? 'En ce moment : ' + REVES[cur].t : 'Tous tes rêves sont accomplis.') + '</div></div></div>' +
+    REVES.map((r, i) => carte(i)).join('') +
+    '<h3>Ce que tu sais</h3>' + indicesAv().map(k => '<div class="indice">' + INDICES[k](P) + '</div>').join('') + '<div class="indice" style="opacity:.5;font-style:italic">D’autres réponses t’attendent plus haut.</div>' +
+    '<h3>L’Atlas · ' + A.pct + ' %</h3>' +
+    '<div class="atlc">Les lieux <b>' + nl + ' / ' + ATLAS_LIEUX.length + '</b></div>' + puces(ATLAS_LIEUX, A.l) +
+    '<div class="atlc">Les grandes cartes <b>' + ng + ' / ' + ATLAS_GRANDES.length + '</b></div>' + puces(ATLAS_GRANDES, A.l) +
+    '<div class="atlc">Les ennemis rencontrés <b>' + A.e.length + ' / ' + ATLAS_ENN.length + '</b></div>' + puces(ATLAS_ENN, A.e, true);
+  f.classList.add('on'); $('hud').classList.add('cache'); $('toast').classList.remove('on'); f.scrollTop = 0;
+  f.querySelector('[data-x]').onclick = () => { clic(380); f.classList.remove('on'); $('hud').classList.remove('cache'); setTimeout(menuBar, 300); };
 }
 function deblocages(a, b) {
   const dans = x => (x.niv || 1) > a && (x.niv || 1) <= b, L = [];
@@ -703,7 +832,7 @@ const CHAPITRES = {
   alex: [['Prologue', () => prologueAlex(), []], ['Mission 1 · L’atelier', () => mission1Alex(), ['a00']], ['Mission 2 · Les marges', () => mission2Alex(), ['a00','am01']],
     ['Mission 3 · Le verdict', () => mission3Alex(), ['a00','am01','am02']], ['Mission 4 · L’exil', () => mission4Alex(), ['a00','am01','am02','am03']],
     ['Mission 5 · La panne', () => mission5Alex(), ['a00','am01','am02','am03','am04']], ['Mission 6 · L’assemblée', () => mission6Alex(), ['a00','am01','am02','am03','am04','am05']]],
-  avatar: [['Création du personnage', () => { delete SAVE.av; SAVE.cree = false; return creationAvatar(); }, []], ['Prologue · Le carton', () => prologueAvatar(), ['cree']], ['Les petits boulots', () => croute(), ['cree','ap']], ['Niveau 12 · L’épave du Cimetière', () => { if (!SAVE.av) SAVE.av = {profil:'tank', sexe:'h', img:'av_tank_h', nom:'Rook'}; SAVE.xp = Math.max(SAVE.xp || 0, 6200); delete SAVE.vxOk; delete SAVE.vx; SAVE.credits = Math.max(SAVE.credits, 3000); majAvatar(); return missionEpave(); }, ['cree','ap']], ['Niveau 12 · Mon vaisseau', () => { if (!SAVE.av) SAVE.av = {profil:'tank', sexe:'h', img:'av_tank_h', nom:'Rook'}; SAVE.xp = Math.max(SAVE.xp || 0, 6200); SAVE.vxOk = 1; SAVE.credits = Math.max(SAVE.credits, 3000); majAvatar(); return ouvrirVaisseau(); }, ['cree','ap']]],
+  avatar: [['Création du personnage', () => { delete SAVE.av; SAVE.cree = false; return creationAvatar(); }, []], ['Prologue · Le carton', () => prologueAvatar(), ['cree']], ['Ton histoire · le Vesper (anciennes sauvegardes)', () => { delete SAVE.trame; return trameRattrapage().then(() => entrerPlanque(false)); }, ['cree']], ['Les petits boulots', () => croute(), ['cree','ap']], ['Niveau 12 · L’épave du Cimetière', () => { if (!SAVE.av) SAVE.av = {profil:'tank', sexe:'h', img:'av_tank_h', nom:'Rook'}; SAVE.xp = Math.max(SAVE.xp || 0, 6200); delete SAVE.vxOk; delete SAVE.vx; SAVE.credits = Math.max(SAVE.credits, 3000); majAvatar(); return missionEpave(); }, ['cree','ap']], ['Niveau 12 · Mon vaisseau', () => { if (!SAVE.av) SAVE.av = {profil:'tank', sexe:'h', img:'av_tank_h', nom:'Rook'}; SAVE.xp = Math.max(SAVE.xp || 0, 6200); SAVE.vxOk = 1; SAVE.credits = Math.max(SAVE.credits, 3000); majAvatar(); return ouvrirVaisseau(); }, ['cree','ap']]],
   yuki: [['Mission 1 · Le fil', () => mission1Yuki(), []], ['Mission 2 · Les registres', () => mission2Yuki(), ['y01']], ['Mission 3 · Les six mains', () => mission3Yuki(), ['y01','y02']], ['Mission 4 · Le contrat sans signature', () => mission4Yuki(), ['y01','y02','y03']], ['Mission 5 · L’école des machines', () => mission5Yuki(), ['y01','y02','y03','y04']], ['Mission 6 · Les preuves sous la peau', () => mission6Yuki(), ['y01','y02','y03','y04','y05']], ['Mission 7 · La dernière porte', () => mission7Yuki(), ['y01','y02','y03','y04','y05','y06']]],
   kenji: [['Prologue · La plaque de Tao', () => prologueKenji(), []], ['Mission 1 · Qualifications', () => mission1Kenji(), ['k00']], ['Mission 2 · La manche', () => mission2Kenji(), ['k00','k01']], ['Mission 3 · La finale', () => mission3Kenji(), ['k00','k01','k02']], ['Mission 4 · Le contrat de Tao', () => mission4Kenji(), ['k00','k01','k02','k03']], ['Mission 5 · Tenir jusqu’au matin', () => mission5Kenji(), ['k00','k01','k02','k03','k04']], ['Mission 6 · La dernière approche', () => mission6Kenji(), ['k00','k01','k02','k03','k04','k05']], ['Épilogue · Le bar de Soria', () => epilogueKenji(), ['k00','k01','k02','k03','k04','k05','k06']]]};
 async function chapitres() {
@@ -894,6 +1023,7 @@ function cacherTexte() { $('texte').classList.remove('on'); avancer = null; }
    ===================================================================== */
 function decorHub() { decor(ACTIF === 'avatar' && vxABord() ? 'plan_' + vxModele() + '|av_carton' : ACTIF === 'avatar' ? (((LOGEMENTS_AV.find(l => l.k === (SAVE.logement || 'carton')) || {}).img) || 'av_carton') + '|av_carton' : ACTIF === 'alex' ? 'v_usine1' : ACTIF === 'yuki' ? 'y01_capsule' : ACTIF === 'kenji' ? 'k00_atelier|av_toit' : ACTIF === 'mateo' ? 'mt00_box|k00_atelier' : 'bar_salle'); }
 function menuBar() {
+  if (ACTIF === 'avatar' && SAVE.av && SAVE.trame && !TEST && !window.PT_ON) { const i = reveAFeter(); if (i != null) { reveFete(i).then(() => entrerPlanque(false)); return; } }   // 25/12 : un rêve vient d'être accompli
   const m = $('menu'), b = [];
   if (TEST) b.push(['chapitres', 'Mode test', 'Chapitres et personnages']);
   if (ACTIF === 'avatar') {
@@ -911,6 +1041,7 @@ function menuBar() {
     if (O('rumeurs')) b.push(['rumeurs', 'Les rumeurs de la rue', loin ? ici : 'Des histoires bizarres qui circulent']);
     if (O('serieux')) b.push(['serieux', 'Les choses sérieuses commencent', loin ? ici : niveauAv() < 12 ? 'Niveau 12' : SAVE.vxOk ? 'La suite arrive bientôt' : 'Niveau 12 · L’épave du Cimetière']);
     if (O('boutiquesAv')) b.push(['boutiquesAv', 'Les boutiques', loin ? ici : DEBLOC_AV.filter(d => TEST || niveauAv() >= d.niv).length + ' ouvertes · ce que ton niveau débloque']);
+    if (SAVE.trame || TEST) { const c = reveEnCours(); b.push(['reves', 'Mes rêves', c < 3 ? '✦ ' + REVES[c].t + ' · ' + reveEtat(c).court : 'Tous accomplis']); }
     b.push(['chezmoi', 'Chez moi', loin ? ici : lg.nom + (lg.loyer ? ' · loyer au jour ' + (SAVE.loyerJour || '?') : '')]);
     b.push(['fiche', SAVE.av ? SAVE.av.nom : 'Moi', 'Niveau ' + niveauAv() + ' · ' + (SAVE.xp || 0) + (xpProchain() ? ' / ' + xpProchain() : '') + ' XP · jour ' + (SAVE.jour || 1)]);
     if (TEST) b.push(['habitues', 'Pendant ce temps…', 'Les histoires des autres']);
@@ -1365,6 +1496,7 @@ function combat(id) {
       removeEventListener('message', ecoute); f.classList.remove('on'); setTimeout(() => f.remove(), 600);
       if (!PTm) { if (d.win && d.used) for (const k in d.used) if (SAVE.conso[k]) SAVE.conso[k] = Math.max(0, SAVE.conso[k] - d.used[k]);
         if (ACTIF === 'avatar') { SAVE.pvAv = null;   // 19/12 (Flo) : on repart soigné entre deux missions
+          { const i0 = id.split('&')[0], r = ATLAS_RETRO[i0]; atlasAv(); atlasNote(d.carte || (r && r[0]) || SCEN_BASE[i0], d.enn != null ? d.enn : r && r[1]); }   // 25/12 : l'Atlas
           if (diffJeu() === 2) { const m = pvMaxAv(), p = d.win ? Math.max(0, d.pv || 0) : 0; SAVE.pvAv = Math.min(m, Math.max(1, p + Math.ceil((m - p) / 2))); }   // Difficile : la moitié des PV perdus
           // 19/12 · le butin ramassé sur les ennemis : il part dans ton sac, tu le revends en boutique
           if (d.win && (d.butin && d.butin.length || d.butinCr)) { SAVE.butin = SAVE.butin || {}; (d.butin || []).forEach(k => SAVE.butin[k] = (SAVE.butin[k] || 0) + 1); if (d.butinCr) SAVE.credits += d.butinCr;
@@ -4033,13 +4165,13 @@ async function mission7Yuki() {
 /* =====================================================================
    L'AVATAR — création, prologue, « Faut bien gagner sa croûte »
    ===================================================================== */
-function saisirNom(defaut) {
+function saisirNom(defaut, question, bouton) {
   return new Promise(res => {
     const o = document.createElement('div');
     o.style.cssText = 'position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,0,.78);padding:24px';
-    o.innerHTML = '<div style="font:italic 17px Georgia,serif;color:#d8cfc0">Comment on t’appelle, dans les Fonds ?</div>' +
+    o.innerHTML = '<div style="font:italic 17px Georgia,serif;color:#d8cfc0">' + (question || 'Comment on t’appelle, dans les Fonds ?') + '</div>' +
       '<input id="nomAv" maxlength="18" value="' + defaut + '" style="font:20px Georgia,serif;padding:12px 14px;width:min(320px,90%);background:#15110d;color:#f0e6d6;border:1px solid #8a6a3a;border-radius:8px;text-align:center">' +
-      '<button class="bt large" id="okNom" style="min-height:48px;min-width:180px">C’est mon nom</button>';
+      '<button class="bt large" id="okNom" style="min-height:48px;min-width:180px">' + (bouton || 'C’est mon nom') + '</button>';
     $('jeu').appendChild(o);
     const i = o.querySelector('#nomAv'); setTimeout(() => i.focus(), 100);
     const ok = () => { const v = i.value.trim().replace(/[<>"&]/g, '') || defaut; clic(300); o.remove(); res(v); };
@@ -4068,19 +4200,24 @@ async function creationAvatar() {
   if (profil === 'cerveau' && !SAVE.console) SAVE.console = 'basique';   // 19/12 : le Cerveau part avec sa console
   poserDiff(dif); if (dif === 0) SAVE.conso.sandwich = (SAVE.conso.sandwich || 0) + 3;
   majAvatar(); sauver();
+  await choisirProche();   // 25/12 (Flo) : frère, sœur, compagne ou compagnon, au choix du joueur
   plusPortraits();
   await carton(nom, PROFILS[profil].nom, 2000);
   return prologueAvatar();
 }
 async function prologueAvatar() {
   cacherMenu(); cacherTexte(); plusPortraits(); jazz(false); majAvatar();
+  if (!SAVE.proche) SAVE.proche = {k:'frere', nom:PROCHES.frere.nom};   // chapitre de test lancé sans création
+  await trameOuverture();
   decor('av_carton|p00_ruelle'); pluie(.35); hud('<b>Les Fonds · quelque part</b>');
-  await narr(['Il pleut. Il pleut toujours, en bas. Ton matelas, c’est un carton. Ton toit, une bâche qui fuit.', 'Douze crédits en poche. Pas de nom qui compte, pas de dettes qui comptent. Juste la faim.']);
+  await narr(['Il pleut. Il pleut toujours, en bas. Ton matelas, c’est un carton. Ton toit, une bâche qui fuit.', 'Douze crédits en poche. Plus de nom, plus de compte, plus de toit. Juste la faim.']);
+  await trameMarque();
+  await trameReves(false);
   portrait('g', AVATAR.portrait);
-  await dire(SAVE.av.nom, 'Faut bien gagner sa croûte.');
+  await dire(SAVE.av.nom, 'D’abord, faut bien gagner sa croûte.');
   plusPortraits();
   decor('av_ozi|m01_marche_couvert'); pluie(.2); hud('<b>L’étal du vieux Ozi</b>');
-  await narr(['Au bout de la rue, l’étal de soupe du vieux Ozi. Sur le poteau, des petits papiers punaisés : des boulots que personne ne veut.']);
+  await narr(['Au matin, au bout de la rue, l’étal de soupe du vieux Ozi. Sur le poteau, des petits papiers punaisés : des boulots que personne ne veut.']);
   portrait('d', 'ozi_bienveillant');
   await dire('Ozi', 'T’as une tête à pas avoir mangé depuis hier. Tu veux bosser ? Prends un papier. Le travail est sale, mais il paie en vrai.');
   portrait('g', AVATAR.portrait); $('pd').classList.add('ombre');
@@ -4094,6 +4231,7 @@ async function entrerPlanque(premiere) {
   cacherMenu(); cacherTexte(); plusPortraits(); jazz(false); majAvatar();
   decorHub(); pluie(vxABord() ? 0 : .25); hud('<b>' + (SAVE.av ? SAVE.av.nom : '') + ' · jour ' + (SAVE.jour || 1) + (vxABord() ? ' · à bord' : '') + '</b>');
   if (premiere) { await attendre(700); await carton('Les Fonds', 'Acheron', 2200); }
+  if (trameManque()) { await trameRattrapage(); decorHub(); pluie(vxABord() ? 0 : .25); hud('<b>' + SAVE.av.nom + ' · jour ' + (SAVE.jour || 1) + (vxABord() ? ' · à bord' : '') + '</b>'); }
   await nouveautes();
   await attendre(400); menuBar();
 }
@@ -6670,7 +6808,7 @@ async function epilogueMateo() {
   jazz(false); entrerMateo(false);
 }
 
-const ACTIONS = { comptoir, annonces, fiche, habitues, chapitres, croute: auSol(() => croute()), boutiquesAv: auSol(() => boutiquesAv()), rumeurs: auSol(() => rumeurs()), vaisseau: () => ouvrirVaisseau(), plongees: auSol(() => plongeesAv()), depannages: auSol(() => depannagesAv()), routeAv: auSol(() => routeAv()), volAv: auSol(() => volAv()), fretAv: () => fretAv(), chezmoi: auSol(() => chezMoi()), contrats: auSol(() => niveauAv() < 3 && !TEST ? toast('Les contrats s’ouvrent au niveau 3. En attendant : les petits boulots.') : contratsAv()), braquage: () => toast('Les braquages arrivent à la prochaine étape.'), serieux: auSol(() => serieux()),
+const ACTIONS = { comptoir, annonces, fiche, habitues, chapitres, reves: () => pageReves(), croute: auSol(() => croute()), boutiquesAv: auSol(() => boutiquesAv()), rumeurs: auSol(() => rumeurs()), vaisseau: () => ouvrirVaisseau(), plongees: auSol(() => plongeesAv()), depannages: auSol(() => depannagesAv()), routeAv: auSol(() => routeAv()), volAv: auSol(() => volAv()), fretAv: () => fretAv(), chezmoi: auSol(() => chezMoi()), contrats: auSol(() => niveauAv() < 3 && !TEST ? toast('Les contrats s’ouvrent au niveau 3. En attendant : les petits boulots.') : contratsAv()), braquage: () => toast('Les braquages arrivent à la prochaine étape.'), serieux: auSol(() => serieux()),
   mmission: () => SAVE.mt07 ? toast('L’arc de Mateo est terminé. Il a sa table au bar de Soria.') : SAVE.mt06 ? epilogueMateo() : SAVE.mt05 ? mission6Mateo() : SAVE.mt04 ? mission5Mateo() : SAVE.mt03 ? mission4Mateo() : SAVE.mt02 ? mission3Mateo() : SAVE.mt01 ? mission2Mateo() : SAVE.mt00 ? mission1Mateo() : prologueMateo(),
   garageM: () => SAVE.mt && SAVE.mt.garageFerme && !SAVE.mt07 ? toast('Basile t’a fermé son garage. Il rouvrira quand tout sera fini.', 3600) : garage(() => entrerMateo(false)),
   kmission: () => SAVE.k07 ? toast('L’arc de Kenji est terminé. Il t’attend au bar de Soria.') : SAVE.k06 ? epilogueKenji() : SAVE.k05 ? mission6Kenji() : SAVE.k04 ? mission5Kenji() : SAVE.k03 ? mission4Kenji() : SAVE.k02 ? mission3Kenji() : SAVE.k01 ? mission2Kenji() : SAVE.k00 ? mission1Kenji() : prologueKenji(),
